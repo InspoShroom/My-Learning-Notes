@@ -1,0 +1,34 @@
+
+
+# ==================== Commit Message 规范 ====================
+# 格式: <type>(<scope>): <subject>
+# 要求: 标题控制在 50 字内，末尾不加句号；多课合并提交时请写正文
+#
+# 【type 类型】
+#   add     : 新增笔记、章节、实验(Lab)、博客或资料
+#   update  : 补充、完善、改写已有内容
+#   fix     : 修正错别字、公式/代码错误、死链、页面/搜索 Bug
+#   reorg   : 重构目录、拆分/合并文档、重命名、整理归档
+#   config  : 修改 mkdocs.yml、导航 nav、主题样式、首页布局
+#   asset   : 单独整理/替换图片、Slides、图标等静态资源
+#   chore   : 部署脚本(deploy.yml)、requirements.txt、仓库杂项
+#
+# 【scope 范围】
+#   课程: OS | CG | CN | ToC | CA | DB | OOP | FDFT | Linux | CS 后续还会持续添加...
+#   站点: home(根目录首页/封面) | ci(部署/依赖) | repo(仓库配置) | multi(多课合并)
+#
+# 【示例】
+#   add(CN): 新增 ch3 传输层笔记
+#   update(OS): 补充 Lab 实验说明与 agent prompt
+#   fix(home): 修复首页搜索栏无法筛选的问题
+#   reorg(CG): 重新整理图形学章节与实验目录
+#   config(OS): 调整 mkdocs.yml 导航与主题配置
+#   chore(ci): 在 deploy.yml 中挂载新学期课程编译脚本
+#
+# 【多门课合并提交示例（空一行后写正文）】
+#   add(multi): 更新 CG、CN、OS 课程内容
+#
+#   - CG: 新增 ch4_01 & ch4_02 笔记
+#   - CN: 补充 GFfield 章节
+#   - OS: 新增 ch2 笔记
+# ============================================================

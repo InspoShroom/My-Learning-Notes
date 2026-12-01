@@ -565,6 +565,408 @@ info registers a0 a1 a6 a7
 
 
 
+## Lab3
+
+### 内容了解
+
+实验内容：虚拟内存（Virtual Memory, VM）管理。
+
+一些优点
+
+- 线程隔离；
+- 权限控制，有些指令是只读可知性的，全局变量是可读可写不可执行的，常量是只读的；这些需要物理内存从硬件层级进行操作拦截；
+- 程序想要连续的100MB空间，物理空间就得提供100MB连续空隙，但是虚拟内存不需要这么高的要求，碎片化空间也可以被连续控制；
+
+虚拟内存实现了这样的效果：
+
+- 每个程序都以为自己独占整个内存空间，并且内存空间得到了扩充；
+- 每次程序用指针访问内存时，CPU 内置的 MMU（内存管理单元） 自动在硬件层面查一张字典（页表 Page Table），将虚拟地址瞬间翻译成物理地址；
+- 如果查字典发现这页没有权限（比如试图往只读代码段写数据），MMU 立即触发 Page Fault（缺页异常） 报告给操作系统。
+
+
+
+1. 虚拟内存布局
+
+	![image-20261124171249566](./About_Lab.assets/image-20261124171249566.png)
+
+	其中的低位部分叫做用户空间 user place，高位部分叫做 kernel space，中间是非法地址。
+
+	为什么这么分，看后面的解释。
+
+
+
+2. 我们现在常用的寄存器是64位的，所以理论上，64位的所有数字都能够用寄存器表示和输出，那么虚拟地址的范围其实也就是寄存器能存储值的最大范围，即：`Ox0`到`0xFFFFFFFFFFFFFFFF`。
+
+	需要区分的是，虚拟地址的“范围”，并非其真正拥有的范围。比如说我们的QEMU只有128MB内存，
+
+	我们的寄存器是64位的，所以理论上我们可以用寄存器写下从 `0x0` 到 `0xFFFFFFFFFFFFFFFF` 的任意一个数字。而我们的虚拟地址本质就是一个64位的数字，我们所做的也只是划分虚拟地址的空间，而非真的大小。
+
+	比方说我们的qemu只有128MB内存，以一页4KB来算，一共32768个物理页。但是我们的空间却给到了256GB，操作系统又在其中挑选了一小片号码，比如说0xffffffe000200000。操作系统在页表上记住这个虚拟地址和物理地址的映射关系，这样就实现了虚拟地址的使用。而如果cpu访问一个没有等级的虚拟地址，MMU查簿子没有发现这个的映射物理地址，就会给出缺页异常。
+
+
+
+1. 对于虚内存址的理解：
+
+	- 总开关就是satp寄存器，当stap.MODE=0时，也就是Bare模式时，无论 CPU 处于什么状态，发出的所有地址都是**物理地址**；
+	- 只要操作系统执行指令把 `satp.MODE` 改成 **8**（Sv39 模式），**整个 CPU 的 MMU 硬件瞬间全局生效**。从这一刻起，凡是处于 **S 态（内核态）** 或 **U 态（用户态）** 的指令，CPU 发出的**任何一个指令地址（PC）和数据读写地址，都必须无条件经过 MMU 查页表翻译成物理地址**。
+
+	需要强调的是，内核自身也运行在虚拟地址上（High-half Kernel），称为高半核架构。
+
+
+
+1. **Sv39分页模式**
+
+	- 其中的Sv是 **Supervisor Virtual Address**（特权级虚拟地址机制）的缩写；
+
+	- 39的意思是虚拟地址中，硬件真正使用的只有低39位，而$2^{39}=512GB$；虽然64 位 CPU 寄存器能给出64 位的地址，但实际上根本用不完 $2^{64}$（16EB）这么庞大的内存；
+
+		剩余的25位用来做符号扩展。其中，第38位（默认从第0位算起），也就是39位中的最高位，具有统领地位：
+
+		1. **如果第 38 位是 0**：那么高位的第 39 位到 63 位**必须无条件全补 0**；当 63~39 全为 0 时：范围是 `0x0000000000000000 ~ 0x0000003fffffffff`（低 256GB），规划给未来的 **用户空间（User Space）**；
+		2. **如果第 38 位是 1**：那么高位的第 39 位到 63 位**必须无条件全补 1**；当 63~39 全为 1 时：范围是 `0xffffffc000000000 ~ 0xffffffffffffffff`（高 256GB），规划给 **内核空间（Kernel Space）**；
+
+		只要出现高位既不是全 0 也不是全 1（比如半吊子的杂乱数值），CPU 硬件直接判为非法地址！
+
+		
+
+		在内核空间中，有一段区域叫做 **直接映射区（Linear/Direct Mapping Area）**：就是内核把所有物理内存整体搬家，映射到高地址的 `0xffffffe000000000 ~ 0xffffffff00000000`（124GB 区域），满足线性公式：
+		$$\text{VA} = \text{PA} + \text{PA2VA\_OFFSET}$$
+		其中偏移量：$\text{PA2VA\_OFFSET} = 0\text{xffffffe000000000} - 0\text{x80000000} = 0\text{xffffffdf80000000}$。
+
+2. `satp寄存器`
+
+	satp（Supervisor Address Translation and Protection Register）是 RISC-V 中控制虚拟内存分页模式的寄存器。
+
+	- MODE字段最高4位，是总开关，决定是否使用虚拟地址，以及具体的对应模式；
+
+	- ASID，中间16位代表进程id？首先，虚拟地址中少不了TLB快表，算是虚拟地址的缓存，专门缓存最近映射过的虚拟地址->物理地址。存在一种情况，两个进程的代码中都有一个变量在虚拟地址0X1000，但是它们在物理地址上是不同的两个地方。如果没有ASID，下一个进程会误用上个进程残留的映射，导致串台。ASID负责给TLB缓存条目贴标签，区分是不同进程的0X1000，切换进程时只需要改一下stap.ASID即可，TLB缓存不需要全部清空。
+
+	- PPN，低44位，表示根页表的物理地址。PPN的意思是**Physical Page Number（物理页号）**，
+
+		**为什么不直接存 56 位的物理基地址，而偏要叫 PPN 呢？**    
+
+		- 因为任何一个页表，在物理内存中**必须严格以 4KB（4096 字节）对齐**；
+		- 4KB 对齐的地址，其十六进制末尾三个数必定是 `000`（即二进制最低 12 位必定永远全是 0，比如 `0x80200000`）；
+		- 既然低 12 位永远是 0，硬件工程师就觉得：“把这 12 个没有意义的 0 塞进寄存器纯属浪费地皮”！
+		- 于是硬件规定：**寄存器只存去除低 12 位之后的有效编号**（即 $\text{PPN} = \text{物理地址} \gg 12$）；
+		- 当 MMU 硬件真的要去内存里读页表时，它自己在硬件电路上把 PPN 左移 12 位（末尾补 12 个 0，即 $\text{PPN} \ll 12$），就瞬间恢复成了完整的物理基地址！
+
+		**收益**：省下了低 12 位，使得 44 位的 PPN 加上 12 位的页内偏移，可以直接支持高达 **56 位（64PB）** 的物理内存寻址！
+
+	- satp 寄存器
+		  │ (里面存着顶级页表自身的物理页号)
+		  ▼
+		【顶级页表 (Level 2 / 根目录)】──（这一整页 4KB，里面有 512 项）
+		  │
+		  │ 用虚拟地址的 VPN[2] 查这一项，找到了下一级目录的位置...
+		  ▼
+		【次级页表 (Level 1 / 子目录)】──（也是一个 4KB 物理页，里面有 512 项）
+		  │
+		  │ 用虚拟地址的 VPN[1] 查这一项，找到了最后一级页表的位置...
+		  ▼
+		【末级页表 (Level 0 / 叶子页表)】──（也是一个 4KB 物理页，里面有 512 项）
+		  │
+		  │ 用虚拟地址的 VPN[0] 查这一项...
+		  ▼
+		【PTE 页表项】── 终于！在这里面才藏着：【你说的那个“最终的物理页号 PPN”】！
+
+3. **虚拟地址切分**
+
+	虚拟地址是64位，但是我们只用39位，其中39位分为了9-9-9-12四部分。最后是页内偏移，$2^{12}=4096$字节，
+
+
+
+### **一、 为什么虚拟地址要切成 `9 + 9 + 9 + 12` 这四段？**
+
+你拿到的任何一个 64 位虚拟地址（指针），在硬件眼里，就是一个**四级导航坐标**：
+
+```
+text
+
+
+
+
+
+  9 位        9 位        9 位          12 位
+
+┌──────────┬──────────┬──────────┬─────────────────┐
+
+│  VPN[2]  │  VPN[1]  │  VPN[0]  │   page offset   │
+
+└──────────┴──────────┴──────────┴─────────────────┘
+
+  省份编号    城市编号    街道编号     具体门牌号
+```
+
+1. **最后 12 位的 `page offset`（页内偏移）为什么完全不用翻译？**
+	- 一个物理页的大小固定是 **4KB（$2^{12} = 4096$ 字节）**；
+	- 就像你把一整本书（4KB）从 A 书架（虚拟）搬到了 B 书架（物理），书里的“第 15 页”依然是“第 15 页”；
+	- 所以，无论物理页搬到哪里，**页内的相对偏移量永远不变，低 12 位原封不动照抄**！
+2. **前面三段为什么偏偏每段都是 9 位（$2^9 = 512$）？**
+	- 一个 4KB 的物理页，用来装目录项；
+	- 每一个目录项（PTE）占 8 个字节；
+	- $4096 \div 8 = 512$ 项！
+	- 要在一页里面精准定位到这 512 项里的某一项，**正好需要 9 位二进制数（$2^9 = 512$）**！
+	- 所以：    
+		- `VPN[2]`（9位）：在顶级页表（512项）里挑出第几项；
+		- `VPN[1]`（9位）：在二级页表（512项）里挑出第几项；
+		- `VPN[0]`（9位）：在三级页表（512项）里挑出最终第几项！
+
+------
+
+### **二、 下面那个“Sv39 页表项（PTE）”又是什么？**
+
+上面三级页表里的每一级，都有 512 个格子。**这其中的每一个格子，在内存里占 8 个字节（64位），就叫一个“PTE（Page Table Entry，页表项）”**。
+
+这 64 位里面塞了什么？就是图里下半部分画的：
+
+```
+text
+
+
+
+
+
+ 63    54 53                      10 9 8 7 6 5 4 3 2 1 0
+
+┌────────┬──────────────────────────┬───┬─┬─┬─┬─┬─┬─┬─┬─┐
+
+│ 保留位 │    物理页号 (PPN)        │RSW│D│A│G│U│X│W│R│V│
+
+└────────┴──────────────────────────┴───┴─┬─┬─┬─┬─┬─┬─┬─┘
+
+          44 位（指引物理页在哪）            └── 8 位权限锁
+```
+
+它其实就是一张**带权限的小纸条**：
+
+1. **低 8 位的各种标志（锁）**：    
+	- `V`（Valid）：这页有效吗？没写映射时是 0，一碰就崩；设为 1 才合法；
+	- `R`、`W`、`X`：读、写、执行权限锁。
+2. **中间 44 位的 PPN**：    
+	- 如果这个格子是**前两级（目录）**，这里的 PPN 记录的是**“下一级页表放在哪个物理页”**；
+	- 如果这个格子是**最后一级（叶子）**，这里的 PPN 记录的就是**“你要找的真实数据存放在哪个物理页”**！
+
+------
+
+### **三、 把它们拼起来：MMU 硬件查找全景图**
+
+假设 CPU 此时要读虚拟地址 `0xffffffe000201050`：
+
+1. **切土豆**：CPU 把这个地址切开：
+	- 提取 `VPN[2]`，得到一个数字（比如 384）；
+	- 提取 `VPN[1]`，得到一个数字（比如 0）；
+	- 提取 `VPN[0]`，得到一个数字（比如 1）；
+	- 提取最后 12 位的 `offset` = `0x050`。
+2. **第一站（顶级页表）**：
+	- CPU 看一眼 `satp` 寄存器，找到顶级页表的物理地址；
+	- 拿出 `VPN[2]`（384），去读第 384 个格子里的 PTE；
+	- 这个 PTE 告诉你：“二级页表在物理页号 `0x80205`”！
+3. **第二站（二级页表）**：
+	- CPU 跑到物理页 `0x80205`；
+	- 拿出 `VPN[1]`（0），去读第 0 个格子里的 PTE；
+	- 这个 PTE 告诉你：“三级页表在物理页号 `0x80206`”！
+4. **第三站（三级叶子页表）**：
+	- CPU 跑到物理页 `0x80206`；
+	- 拿出 `VPN[0]`（1），去读第 1 个格子里的 PTE；
+	- **大功告成！** 这个 PTE 检查权限后告诉你：“真实的物理数据在物理页号 **`0x80201`**”！
+5. **组装物理地址**：
+	- 物理页号 `0x80201`（左移 12 位） + 原封不动的偏移量 `0x050`；
+	- 最终物理地址 = **`0x80201050`**！CPU 真正从内存条的这个地址读取数据。
+
+
+
+
+
+---
+
+
+
+#### 2. 三级页表（9-9-9-12 结构）与为什么每级刚好是一页（4KB）？
+一个物理页的大小是 **4KB**（$2^{12} = 4096$ 字节），所以物理地址和虚拟地址的**最后 12 位都是页内偏移（Page Offset）**，翻译地址时这 12 位原封不动照抄。
+
+剩下的 27 位虚拟页号（VPN），被切成三段，每段恰好 9 位：
+```text
+ 38        30 29        21 20        12 11                           0
+┌────────────┬────────────┬────────────┬──────────────────────────────┐
+│   VPN[2]   │   VPN[1]   │   VPN[0]   │          page offset         │
+└────────────┴────────────┴────────────┴──────────────────────────────┘
+                        Sv39 virtual address
+```
+- $2^9 = 512$：也就是说，每一级页表里恰好存放 **512 个页表项（PTE）**；
+- 每个 PTE 占 **8 字节（64 位）**；
+- $512 \times 8\text{ 字节} = 4096\text{ 字节} = 4\text{KB}$！
+- **这就是最完美的数学契合**：每个中间目录、每个页表本身，不多不少刚好占用一个通过 `kalloc()` 分配的物理页！
+
+#### 3. 页表项（PTE）长什么样？
+```text
+ 63      54 53        28 27        19 18        10 9   8 7 6 5 4 3 2 1 0
+┌──────────┬────────────┬────────────┬────────────┬─────┬─┬─┬─┬─┬─┬─┬─┬─┐
+│ 保留位   │   PPN[2]   │   PPN[1]   │   PPN[0]   │ RSW │D│A│G│U│X│W│R│V│
+└──────────┴────────────┴────────────┴────────────┴─────┴─┴─┴─┴─┴─┴─┴─┴─┘
+```
+- **低 8 位是权限与状态标志位**：
+  - `V`（Valid，bit 0）：有效位。若 $V=0$，说明这页还没映射，访问会触发 Page Fault；
+  - `R`（Readable，bit 1）：可读；
+  - `W`（Writable，bit 2）：可写；
+  - `X`（Executable，bit 3）：可执行；
+  - `U`（User，bit 4）：用户态可访问位。内核页置 0；
+  - `A`（Accessed，bit 6）与 `D`（Dirty，bit 7）：访问位与脏位，本次设为 0（QEMU 下设 0 即可）；
+- **核心辨识原则**：
+  - 当 $R=0, W=0, X=0$ 时：此 PTE 是**非叶子节点**（目录指针），它指向下一级页表的物理基地址；
+  - 当 $R, W, X$ 中至少有一位是 1 时：此 PTE 是**叶子节点**，直接映射到了最终的物理页！
+
+#### 4. `satp` 寄存器：硬件翻译的“总开关”────────────┴───────────────────────────────────┘
+```text
+ 63      60 59                  44 43                                0
+┌──────────┬──────────────────────┬───────────────────────────────────┐
+│   MODE   │         ASID         │                PPN                │
+└──────────┴──────────────────────┴───────────────────────────────────┘
+```
+- `MODE`（最高 4 位）：设为 **8**，表示启用 **Sv39** 模式；
+- `ASID`（地址空间 ID）：实验中写 0；
+- `PPN`（低 44 位）：顶级（根）页表的物理页号，即 $\text{根页表物理地址} \gg 12$；
+- CPU 只要往 `satp` 写入这个值，MMU 硬件开关瞬间开启！以后 CPU 发出的每一个 PC 取指和数据读写，全走虚拟地址转换！
+
+---
+
+### 三、 关于 PIE（位置无关代码）的避坑细节：为什么要加 `-fno-pie`？
+
+1. **什么是 PIE 与 GOT？**
+   - 默认情况下 GCC 编译器为了安全性，会生成“位置无关代码（PIE）”；
+   - 它的做法是把变量或函数的绝对地址集中放在一张**全局偏移表（Global Offset Table, GOT）** 里；
+   - 汇编里的 `la sp, boot_stack_top` 会被翻译成两步：先 `auipc` 找到 GOT 表，再从 GOT 表里 `ld sp, 32(sp)` 取出真实地址。
+2. **为什么在内核启动时是致命毒药？**
+   - 链接脚本 `vmlinux.lds` 编译出来的符号（如 `boot_stack_top`）全部都是高半核虚拟地址（`0xffffffe0...`）；
+   - 在我们还没开启虚拟内存之前，CPU 还在物理内存裸奔（`0x8020...`）；
+   - 如果此时从 GOT 表读出一个高地址 `0xffffffe0...` 赋给 `sp`，下一条 push 指令就会直接往高地址非法写入，此时根本没有页表，瞬间当场死机！
+3. **解决方案**：在 Makefile 的编译选项中增加 **`-fno-pie`**。
+   - 此时 `la sp, boot_stack_top` 会直接被编译成 `auipc + addi/mv`，直接依赖于当前 `PC` 进行相对计算；
+   - 无论是否开启分页，相对寻址永远都能准确算出当前物理环境下的正确相对地址。
+
+---
+
+### 四、 为什么要“分两阶段”开启虚拟内存？（实验核心精髓）
+
+开启虚拟内存有一个经典的“鸡生蛋还是蛋生鸡”困境：
+- 建立完整的三级页表需要调用 `kalloc()` 动态申请物理页，而 `kalloc()` 和整个内核栈此时还在物理地址上；
+- 如果直接开分页，开启的瞬间，当前正在执行指令的 `PC` 寄存器里存的还是物理地址 `0x8020xxxx`。如果页表里没有映射这个物理地址，CPU 下一条指令就会因为找不到映射而立刻爆炸（Instruction Page Fault）！
+
+为了平滑过渡，操作系统设计了精巧的**两阶段映射**：
+
+#### 阶段一：`setup_vm` + `relocate`（1GB 巨页跳板映射）
+- **设计思想**：极简、直接，用一个 4KB 的全局静态数组 `early_pgtbl[512]` 当作根页表；
+- **1GB Megapage 映射**：
+  - Sv39 模式下，根页表（Level 2）每一个表项如果直接作为叶子节点（$R/W/X \ne 0$），它覆盖的范围就是 $2^{9+9+12} = 2^{30} = 1\text{GB}$！
+  - 我们物理内存总共只有 128MB，根本不需要三级页表，在根页表上填两个 1GB 巨页表项就能通通罩住！
+- **建立“双重映射”**：
+  1. **等值映射（Identity Mapping）**：把虚拟地址 `0x80000000` 映射到物理地址 `0x80000000`（表项下标为 $(0\text{x80000000} \gg 30) = 2$）；
+  2. **高地址映射（Linear Mapping）**：把虚拟地址 `0xffffffe000000000` 同样映射到物理地址 `0x80000000`（表项下标为 $(0\text{xffffffe000000000} \gg 30) = 384$）；
+- **`relocate` 的汇编飞跃**：
+  1. 将返回地址 `ra` 和栈指针 `sp` 加上 `PA2VA_OFFSET`，让它们瞬间变成高半核虚拟地址；
+  2. 执行 `sfence.vma zero, zero` 确保页表写入对硬件生效；
+  3. 将 `early_pgtbl` 的物理地址写入 `satp`（MODE=8，开启 Sv39）；
+  4. 此时 MMU 开启，但因为我们做了等值映射，当前还在 `0x8020xxxx` 物理地址的 PC 依然能被正确翻译，指令流完全不中断！
+  5. 执行 `ret`！因为第一步已经把 `ra` 改成了高地址，`ret` 执行的一瞬间，PC 瞬间空降到 `0xffffffe00020xxxx` 高半核虚拟空间！**虚拟内存平滑过渡大功告成！**
+
+#### 阶段二：`setup_vm_final`（精细化三级页表映射）
+- 此时 CPU 已经完全运行在虚拟地址了，我们可以从容地进行内存初始化：
+  1. 调用 `mm_init()`：此时内核符号都在虚拟地址了，将空闲内存释放的结束边界更新为虚拟地址 `VM_START + PHY_SIZE`；
+  2. 初始化真正的根页表 `swapper_pg_dir`；
+  3. 通过 `create_mapping` 函数动态调用 `kalloc()` 逐级分配页表，实现按段精细授权：
+     - **`.text` 代码段**：权限设置为 `R | X | V`（可读、可执行、禁止写入！）；
+     - **`.rodata` 只读数据段**：权限设置为 `R | V`（只读、禁止执行、禁止写入！）；
+     - **其他物理内存（数据段、bss、内核堆栈）**：权限设置为 `R | W | V`（可读、可写、不可执行！）；
+  4. 写入新的 `satp` 指向 `swapper_pg_dir`，执行 `sfence.vma` 刷新 TLB；
+  5. **彻底撤销低地址等值映射**！此时低地址变为非法区域，用户与内核边界正式确立。
+
+
+
+
+
+### 实验过程
+
+1. 修改`defs.h`，添加：
+
+	```C
+	#define OPENSBI_SIZE (0x200000)
+	
+	#define VM_START (0xffffffe000000000)
+	#define VM_END (0xffffffff00000000)
+	#define VM_SIZE (VM_END - VM_START)
+	
+	#define PA2VA_OFFSET (VM_START - PHY_START)
+	```
+
+	> defs.h文件可以理解位宏定义文件，更准确地说是操作系统内核对于操作硬件的配置，这里面又内联汇编宏，写了硬件寄存器的控制方法，痛殴故事页规定了系统的内存大小，边界，offset这些。算是给C语言提供控制硬件的能力
+
+	- OPENSBI_SIZE = 0x200000（2MB）：物理内存从 `0x80000000` 起始，低 2MB 被 M 态固件 OpenSBI 占用，我们内核代码的真实物理加载起点其实是 `0x80200000`；
+
+	- VM_START = 0xffffffe000000000：正如我们刚才从 Linux 虚拟内存布局图里看到的，这是工业级标准中为物理内存指定的**线性直接映射区（Direct Mapping Area）**起点；
+	- PA2VA_OFFSET = (VM_START - PHY_START)：计算出从物理地址到高半核虚拟地址的恒定跨度。十六进制计算结果是： $0\text{xffffffe000000000} - 0\text{x80000000} = 0\text{xffffffdf80000000}$ 以后任何物理地址加上它，立刻变身高地址虚拟门牌号！
+
+2. 链接脚本`vmlinux.lds`
+
+	从repo拉取下来即可，一个补丁。
+
+	链接脚本的本质是编译器的施工图纸，编译器将.c和.S文件编译称独立的.o文件，每个.o文件中都有一堆代码段（`.text`）、常量段（`.rodata`）、变量段（`.data`）。链接器（`ld`）的任务是把这些零散零件拼装成最终的单一内核文件 `vmlinux`。 **链接脚本（`.lds`）就是你交给链接器的“排版施工图纸”**：
+
+	- 它命令链接器：“把 `head.S` 的代码必须放在最前面”；
+	- “把所有的只读数据按 4KB 对齐放在代码后面”；
+	- “记录一下整个内核结束的标记 `_ekernel` 到底在什么地址”。
+
+3. **关于PIE**
+
+	PIE 全称是 Position-Independent Executable（位置无关可执行程序）；
+
+	平时我们在 Linux 里写普通的用户态应用程序（比如一个 hello.c），GCC 默认都会开启 PIE；它的作用是防黑客攻击（地址随机化 ASLR）：让程序每次运行的时候，代码可以被操作系统随便丢在内存的任何随机角落里跑，依然能正确找到自己的变量；
+
+	它怎么做到这一点的呢：
+
+	GCC 会在程序里偷偷建一张“总服务台登记表”，叫 GOT 表（Global Offset Table，全局偏移表）
+
+	以后程序里只要想找某个变量的地址（比如汇编里的 `la sp, boot_stack_top`），编译器不会去死记硬背相对距离，而是生成指令：    
+
+	1. `auipc`：先跑到 GOT 表这个服务台；
+	2. `ld sp, 32(sp)`：从服务台的小抽屉里，把预先写好的绝对地址读出来
+
+	而我们的链接脚本已经把内核的所有符号（包括启动栈顶 `boot_stack_top`），全部算成了**高半核虚拟地址（`0xffffffe00020xxxx`）**；
+
+	因此，编译器在 GOT 表的小抽屉里，白纸黑字写下的就是：`0xffffffe00020xxxx`！
+
+	灾难发生了：
+
+	1. 电脑刚通电，CPU 还在物理内存裸奔（PC 处于 `0x80200000` 附近），**此时根本还没开启 MMU 虚拟内存**；
+	2. 执行第一句 `la sp, boot_stack_top`，CPU 跑去查 GOT 表，从抽屉里取出了一个高半核虚拟地址 `0xffffffe0...` 塞进了栈指针 `sp`；
+	3. 下一条指令（比如调用函数需要压栈），CPU 试图把数据写入 `sp` 指向的高地址；
+	4. 但此时硬件分页开关还没开，CPU 根本不知道这个高地址映射到哪，**硬件瞬间抛出致命错误，直接卡死死机！**
+
+
+
+- **开始虚拟内存映射**
+
+4. 
+
+
+
+
+
+过程理解：
+
+1. CPU 在物理地址执行 `_start`，准备好物理栈，执行 `call setup_vm`；
+
+2. `setup_vm`（C 语言）在物理内存里静静地把 `early_pgtbl` 数组写上了等值映射和高地址映射；
+
+3. 执行 `call relocate`：CPU 跳进汇编函数，把返回地址 `ra` 偷偷改成了高地址 `0xffffffe00020xxxx`；
+
+4. 汇编把 `early_pgtbl` 填进 `satp`，**分页开启**！
+
+5. 汇编执行最后一条 **`ret`**：    
+
+	- `ret` 本质就是跳转到 `ra`；
+	- 既然刚才 `ra` 已经被偷梁换柱成高半核地址了，**CPU 这一跳，直接顺理成章地降落在了 `0xffffffe00020xxxx` 高半核虚拟空间！**
+
+	从此之后，`_start` 后面的 `call mm_init`、`call task_init` 全部稳稳当当运行在虚拟世界中了！
 
 
 
@@ -572,14 +974,488 @@ info registers a0 a1 a6 a7
 
 
 
+### 五、 晚上实验验收（Checkoff）4 大问题直击与 GDB 秘籍
 
+助教验收会挑几个 GDB 操作进行提问，提前掌握原理，现场百战不殆：
 
+#### 问题 1：在 `create_mapping` 完成后，根据 C 的调试内容，找到被修改的 PTE 项，说明这段虚存映射及其权限设置。
+- **底层原理**：
+  - 虚拟地址映射到物理地址的最后一步，必定是在某个页表数组里写入 `*pte = (pa >> 12 << 10) | perm`；
+  - 低 8 位代表权限：
+    - `0xb`（二进制 `00001011`）：$X=1, R=1, V=1$，表示**可读可执行**（代码段 `.text`）；
+    - `0x3`（二进制 `00000011`）：$R=1, V=1$，表示**只读**（常量段 `.rodata`）；
+    - `0x7`（二进制 `00000111`）：$W=1, R=1, V=1$，表示**可读可写**（数据段 `.data/.bss` 和堆栈）。
+- **GDB 验证手法**：
+  在 `create_mapping` 处打断点，查看 `pgtbl`、`va`、`pa`、`perm` 参数：
+  ```gdb
+  (gdb) p/x va
+  (gdb) p/x pa
+  (gdb) p/x perm
+  (gdb) p/x *pte
+  ```
+  指出 `*pte` 的高 44 位即为物理页号 PPN（`pa >> 12`），低 8 位即为权限标志位。
 
+#### 问题 2：在启用 MMU 的初始页表映射后，找到当前运行中 PC 指向的内存值，以及高地址处的内存值，验证两者的内容是否相同。
+- **底层原理**：
+  在 `setup_vm` 中我们建立了等值映射（`0x8020xxxx`）与高半核映射（`0xffffffe00020xxxx`），它们物理上指向**同一个内存单元**！
+- **GDB 验证手法**：
+  在 `relocate` 执行完 `csrw satp` 后打断点：
+  ```gdb
+  (gdb) x/4i $pc
+  (gdb) x/4i ($pc + 0xffffffdf80000000)
+  ```
+  或者分别打印物理地址 `0x80200000` 与虚拟地址 `0xffffffe000200000` 处的内存数据：
+  ```gdb
+  (gdb) x/16xw 0x80200000
+  (gdb) x/16xw 0xffffffe000200000
+  ```
+  两边的指令和数据一模一样，完美印证了双重映射的存在！
 
+#### 问题 3：在三级页表建立完成后，根据 `satp` 找到页表根节点所在的内存页，并根据页表的 PTE 内容找出第二级页表的地址及其内容。
+- **底层原理**：
+  1. 根页表物理基地址 = `(satp & 0x00000fffffffffff) << 12`；
+  2. 根据待查询的虚拟地址 `va`，提取 `VPN[2] = (va >> 30) & 0x1ff`；
+  3. 根页表中第 `VPN[2]` 项就是顶级 PTE。查看该 PTE，其低位 $R=W=X=0$，说明是非叶子节点；
+  4. 从该 PTE 中提取下一级物理页号：`下一级物理地址 = (PTE >> 10) << 12`；
+  5. 这就是第二级页表（PMD）的物理地址！
+- **GDB 验证手法**：
+  ```gdb
+  (gdb) p/x $satp
+  (gdb) p/x (char*)((($satp & 0xfffffffffff) << 12) + 0xffffffdf80000000)
+  (gdb) x/16xg <根页表虚拟地址>
+  ```
+  逐级展开，展示第二级页表的内容。
 
+#### 问题 4：在不同的虚存进程上下文中，通过 `dummy` 断点进入调试后，栈指针有什么不一样的地方，这个栈页面底部的 `task_struct` 呢？
+- **底层原理**：
+  - 在 Lab2 中，每个线程的 `sp` 都在物理地址空间 `0x802xxxxx`；
+  - 进入 Lab3 后，所有线程的 `sp` 全部蜕变为高地址空间 `0xffffffe0xxxxxxxx`；
+  - 不同的线程虽然共享同一个内核页表，但它们各自被 `kalloc()` 分配在**不同且独立的高地址 4KB 虚拟页**上；
+  - 结构依然严谨如初：每个线程的 `sp` 指向各自 4KB 虚拟页的顶部天花板（`task[i] + PGSIZE`），而它的 `task_struct` 依然端端正正躺在该页的底部（`task[i]` 起始位置）。两者相差正是 `0x1000`（4KB）。
+- **GDB 验证手法**：
+  在 `dummy` 下断点，打印当前的 `$sp` 与全局变量 `current`：
+  ```gdb
+  (gdb) b dummy
+  (gdb) c
+  (gdb) p/x $sp
+  (gdb) p/x current
+  (gdb) p/x (uint64_t)$sp - (uint64_t)current
+  ```
+  证明两者都在高地址虚拟空间，且差值恰好在 4KB 范围内，体现了页内栈与 PCB 的精妙布局。
 
+---
 
+## Lab4
 
+### 一、 全局图景：从 Lab 3 到 Lab 4 究竟跨越了什么？
 
+如果说 Lab 3 是把操作系统内核自己“搬进了高半核虚拟世界”，那么 Lab 4 就是要真正**在操作系统之上跑起互相隔离的用户态应用程序（U-Mode）**。先对比一下两个实验的核心差异：
 
+| 维度 | Lab 3（内核线程） | Lab 4（用户态进程） |
+| :--- | :--- | :--- |
+| 运行特权级 | 全程 **S-Mode**（内核态） | 平时在 **U-Mode**（用户态），陷入异常/系统调用/时钟中断时切回 **S-Mode** |
+| 任务数量 | `1` 个 idle + `31` 个内核线程 | `1` 个 idle + `4` 个用户态进程（`NR_TASKS = 1 + 4`） |
+| 页表与地址空间 | 所有线程共用一张内核页表 `swapper_pg_dir` | 每个进程拥有**私有页表 `task->pgd`**：低半区各自独立（`PTE[U]=1`），高半区复制内核页表（`PTE[U]=0`） |
+| 栈配置 | 每个线程只有 1 个 4KB 内核栈 | 每个进程有 **2 个栈**：私有用户态栈（`USER_END` 往下）+ 私有内核态栈（`task[i] + PGSIZE`） |
+| 代码来源 | 内核自己写好的 C 函数 `dummy()` | `user/` 目录独立编译的应用程序（内嵌于内核 `.data` 段 `_sramdisk ~ _eramdisk`） |
+| 加载方式 | 直接执行 `dummy` 函数 | 两阶段推进：**阶段一**运行纯二进制 `uapp.bin` $\rightarrow$ **阶段二**解析并加载 ELF 文件 `uapp` |
+
+> **为什么用户程序 `uapp` 要先通过 `uapp.S` 塞进内核的 `.data` 段（`_sramdisk ~ _eramdisk`）？**
+>
+> 因为到 Lab 4 为止，我们的 OS 还没有实现磁盘驱动和文件系统，内核没法从硬盘里读出 `/bin/uapp` 文件。于是我们在编译内核时，用汇编指令 `.incbin` 直接把编译好的用户程序字节流打包进内核的 `.uapp` 节，放在 `.data` 段末尾，并用 `_sramdisk` 和 `_eramdisk` 两个符号把它的起止虚拟地址标出来。内核启动时只需要像读内存数组 `extern char _sramdisk[]` 一样，就能直接拿到用户程序的全部内容（也就是一个内存版临时磁盘 ramdisk）。
+
+---
+
+### 二、 动手前必须吃透的 5 个核心底层机制
+
+在写第一行代码之前，必须先把下面 5 个底层逻辑理顺，否则后面改 `entry.S`、`proc.c` 和 `trap.c` 时很容易迷失在寄存器里。
+
+#### 1. 特权级切换与 `sstatus` 的 4 个关键位（`SPP`、`SUM`、`SIE`、`SPIE`）
+
+CPU 从内核态 S-Mode 跳转到用户态 U-Mode，全靠一条 `sret` 指令；而 `sret` 跳转去哪里、跳转后是什么权限，由 CSR 寄存器控制：
+
+- **`sepc`**：决定 `sret` 跳回到哪个地址执行（刚启动用户进程时设为程序入口虚拟地址）。
+- **`sstatus.SPP`（bit 8，Supervisor Previous Privilege）**：
+  - `SPP = 0`：表示陷入前是 U-Mode，执行 `sret` 时硬件会自动把特权级**降回 U-Mode**；
+  - `SPP = 1`：表示陷入前是 S-Mode，执行 `sret` 时硬件会**保持在 S-Mode**。
+  - 因此初始化用户态进程时，必须把 `task->thread.sstatus` 中的 `SPP` 位置 **0**！
+- **`sstatus.SUM`（bit 18，mask 为 `1UL << 18`，Permit Supervisor User Memory access）**：
+  - RISC-V 硬件默认**禁止 S-Mode 直接读写 `PTE[U]=1` 的用户页**，防止内核不小心踩坏用户内存或者被用户恶意诱导越权读取；
+  - 但是在 `sys_write(fd, buf, count)` 中，内核处在 S-Mode，却需要读取用户传过来的指针 `buf` 里的字符串内容；
+  - 把 `sstatus.SUM` 置 **1** 后，允许 S-Mode **读取或写入**带有 `U=1` 标记的用户页（注意：无论 `SUM` 是否为 1，S-Mode 永远不能**执行** `U=1` 页面上的指令）。
+- **`sstatus.SIE`（bit 1）与 `SPIE`（bit 5）的微妙变化**：
+  - Lab 4 要求把 `head.S` 里最后开启 `sstatus.SIE = 1` 的代码注释掉！
+  - **目的**：让 CPU 在 S-Mode 下（例如在 `start_kernel()` 执行首次 `schedule()` 或在内核处理系统调用时）处于**关中断**状态，不会在内核态中途被时钟中断打断；
+  - **疑问：关了 `sstatus.SIE`，用户程序跑起来后还会收到时钟中断吗？**
+  - **答案是会！** 根据 RISC-V Privileged Spec 第 3.1.6.1 节的规定：当处理器运行在较低特权级（这里是 $x = \text{U}$）时，所有**更高特权级（$y = \text{S} > \text{U}$）的中断永远处于全局开启状态**，无论高特权级的 `sstatus.SIE` 或 `SPIE` 设成 0 还是 1！所以用户进程一旦进入 U-Mode，照样会正常触发 S 态时钟中断切回内核调度，无需刻意置 `SPIE = 1`。
+
+#### 2. 独立用户页表 + 共享高半核 + `PTE[U]` 权限隔离
+
+每个用户进程都有自己的顶级页表 `uint64_t *pgd`，它的 512 个顶级页表项覆盖低地址和高地址两部分：
+
+```text
+                进程私有顶级页表 task->pgd（512 项，共 4KB）
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │ 索引 0 ~ 255（虚拟地址 0x0000000000000000 ~ 0x0000003fffffffff）     │
+  │   → 进程私有用户空间（UAPP 代码/数据 + 用户栈）                          │
+  │   → PTE[U] = 1（U-Mode 可访问，各进程指向完全不同的物理页，彼此隔离）    │
+  ├─────────────────────────────────────────────────────────────────────┤
+  │ 索引 256 ~ 511（虚拟地址 0xffffffc000000000 ~ 0xffffffffffffffff）   │
+  │   → 复制自 swapper_pg_dir 的内核高半核映射                             │
+  │   → PTE[U] = 0（U-Mode 无权访问，一旦越界访问内核地址立刻触发 Page Fault）│
+  └─────────────────────────────────────────────────────────────────────┘
+```
+
+- **为什么要把内核页表 `swapper_pg_dir` 复制到每个进程的 `pgd`？**
+  当用户程序执行 `ecall` 或触发时钟中断时，CPU 硬件瞬间从 U-Mode 切换到 S-Mode 并跳到 `stvec`（即位于高地址 `0xffffffe0...` 的 `_traps`），注意：**硬件陷入 Trap 时并不会自动帮你切换 `satp`**！正因为每个进程的 `pgd` 里都提前拷贝了 `swapper_pg_dir` 的高半核映射（仅拷贝这一张 4KB 根页表即可，下面挂着的内核二级、三级页表大家共用同一套指针），陷入内核那一瞬间 MMU 依然能直接翻译 `_traps` 和所有内核数据结构！
+- **权限位对照与经典的 ELF 位序反转陷阱**：
+  Sv39 页表项低 8 位的排列顺序从高到低是 `D A G U X W R V`：
+
+| 场景 | 权限组合（二进制 `U X W R V`） | 十六进制 `perm` | 说明 |
+| :--- | :--- | :--- | :--- |
+| 阶段一：纯二进制 `uapp.bin` | `1 1 1 1 1` | `0x1f` | 代码与数据混在一起，需要用户可读可写可执行 |
+| 用户态栈 `[USER_END - PGSIZE, USER_END)` | `1 0 1 1 1` | `0x17` | 用户可读可写，但**不可执行（$X=0$）** |
+| 阶段二：ELF Segment 映射 | 按 `phdr->p_flags` 动态计算 | 动态值 | 必须把 `PF_R`/`PF_W`/`PF_X` 转换成 PTE 对应位 |
+
+> **极易踩坑警告（ELF `p_flags` 与 RISC-V PTE 位序正好相反！）**：
+> 在 `elf.h` 中，`PF_X = 0x1`（bit 0）、`PF_W = 0x2`（bit 1）、`PF_R = 0x4`（bit 2），顺序是 **R-W-X**；
+> 而在 RISC-V Sv39 PTE 中，`V = 1`（bit 0）、`R = 2`（bit 1）、`W = 4`（bit 2）、`X = 8`（bit 3）、`U = 16`（bit 4），顺序是 **X-W-R-V**！
+> 千万不能直接把 `phdr->p_flags` 左移拼进 PTE，必须逐位判断再按位拼装：`perm = 0x11`（先置 `U | V`），若含 `PF_R` 则 `|= 0x2`，若含 `PF_W` 则 `|= 0x4`，若含 `PF_X` 则 `|= 0x8`。
+
+#### 3. 单 `sp` 架构下的双栈切换铁律（`sp` 与 `sscratch`）
+
+RISC-V 只有一个栈指针寄存器 `sp`，但每个用户进程必须隔离用户栈和内核栈（否则用户只要把 `sp` 设成非法地址或内核地址再 `ecall`，就会直接把内核搞崩溃）。因此 Lab 4 利用 `sscratch` 维持一条**全局不变量**：
+
+```text
+  【运行在 U-Mode 时】                  【运行在 S-Mode 时】
+  ┌───────────────────────────┐        ┌───────────────────────────┐
+  │ sp       = USER_STACK     │        │ sp       = KERN_STACK     │
+  │ sscratch = KERN_STACK (≠0)│        │ sscratch = 0              │
+  └───────────────────────────┘        └───────────────────────────┘
+```
+
+- **进入 `_traps` 时的分流判断**：
+  刚陷入 `_traps` 的第一条指令时，根本不知道刚才 CPU 是从 U-Mode 进来的还是从 S-Mode 进来的（而且如果来自 U-Mode，`sp` 还指向用户栈，绝对不能直接 `addi sp, sp, -...` 和 `sd` 写内存，那样会污染用户栈甚至触发缺页）。
+  **破解方法**：用一条不破坏任何寄存器的交换指令做原子探测：
+  1. 执行 `csrrw t0, sscratch, t0` 把 `sscratch` 原值换进 `t0`（原 `t0` 暂存在 `sscratch`）；
+  2. 如果 `t0 == 0`（`beqz t0, from_kern`）：说明刚才本来就在 **S-Mode**，只需再执行一次 `csrrw t0, sscratch, t0` 换回各自的原始值即可，`sp` 已经是正确的 `KERN_STACK`，`sscratch` 也仍是 `0`；
+  3. 如果 `t0 != 0`（`from_user`）：说明刚才在 **U-Mode**，此时 `t0` 里就是 `KERN_STACK`，而 `sscratch` 里暂存着用户态的 `t0`！只需小心把两套寄存器归位：先 swap 回 `t0` 和 `sscratch`，再 swap `sp` 和 `sscratch`（此时 `sp` 变为 `KERN_STACK`，`sscratch` 变为 `USER_STACK`），接着在内核栈分配 `pt_regs` 帧，再从 `sscratch` 取出 `USER_STACK` 存进 `pt_regs->sp`，最后执行 `csrw sscratch, zero` 把 `sscratch` 清 0，正式恢复成 S-Mode 不变量！
+- **退出 `_traps` 时的分流恢复**：
+  `sret` 返回前必须检查保存在 `pt_regs` 中的 `sstatus` 的 `SPP` 位（第 8 位，掩码 `0x100`）：
+  - 如果 `SPP == 0`（要返回 **U-Mode**）：在恢复通用寄存器前，把当前用完的内核栈顶（`sp + PT_SIZE`）重新写回 `sscratch`，最后再 `ld sp, 16(sp)` 恢复用户栈，使得 `sret` 那一瞬间恢复成 `sp = USER_STACK, sscratch = KERN_STACK`；
+  - 如果 `SPP == 1`（要返回 **S-Mode**）：`sscratch` 必须继续保持 `0`，直接恢复内核 `sp` 并 `sret`。
+
+#### 4. `pt_regs` 栈帧布局与 RISC-V 系统调用约定
+
+在 `_traps` 中需要把 32 个通用寄存器和 `sepc`、`sstatus` 连续压入内核栈顶，并在调用 `trap_handler` 时额外传入栈顶指针 `regs`（作为第 3 个参数放进 `a2`）。以最紧凑的 `34 * 8 = 272` 字节（恰好是 16 字节的整数倍，满足 RISC-V ABI 栈对齐要求）为例：
+
+```text
+  High Addr ──► ┌──────────────────────────┐  原始 KERN_STACK（sp + 272）
+                │ sstatus       (264(sp))  │
+                │ sepc          (256(sp))  │
+                │ x31 (t6)      (248(sp))  │
+                │ ...                      │
+                │ x17 (a7)      (136(sp))  │ ◄── 存放系统调用号 (64 / 172)
+                │ ...                      │
+                │ x12 (a2)      (96(sp))   │ ◄── SYS_WRITE 第3参数 count
+                │ x11 (a1)      (88(sp))   │ ◄── SYS_WRITE 第2参数 buf
+                │ x10 (a0)      (80(sp))   │ ◄── 第1参数 fd / 系统调用返回值写回此处！
+                │ ...                      │
+                │ x2  (sp)      (16(sp))   │ ◄── 陷阱发生瞬间的原始 sp（用户栈或内核栈）
+                │ x1  (ra)      (8(sp))    │
+  regs (sp) ──► │ x0  (zero)    (0(sp))    │
+  Low Addr  ──► └──────────────────────────┘
+```
+
+> **提示**：实验指导书片段里给出的 `-280(sp)` / `addi sp, sp, -296` 预留了额外的空间；实际编码时，总帧长选 `272` 还是 `296` 都可以（推荐 `272`，刚好 `34 * 8` 字节且 16 字节对齐），**唯一铁律是 `entry.S` 的存储偏移必须与 `struct pt_regs` 的字段顺序、偏移量完全一致**！
+
+RISC-V 用户态发起系统调用的约定非常干净（在 `user/getpid.c` 和 `user/printf.c` 里已经写好）：
+1. 系统调用号放入 `a7`：`SYS_WRITE = 64`，`SYS_GETPID = 172`；
+2. 参数依次放入 `a0 ~ a5`；
+3. 执行 `ecall` 指令：硬件自动把特权级升到 S-Mode，把 `ecall` 自己的地址写进 `sepc`，把 `scause` 设为 **`8`**（Environment call from U-mode），跳转到 `stvec`（`_traps`）；
+4. 内核处理完后把返回值写入 `regs->x10`（即 `a0` 在栈帧里的备份），并**手动执行 `regs->sepc += 4`**，因为 `ecall` 属于异常而非普通函数调用，硬件保存的 `sepc` 指向 `ecall` 本身，如果不加 4，`sret` 回去后会原地再次执行同一个 `ecall` 陷入死循环！
+
+#### 5. 结合现有 Lab 3 代码的 3 个致命暗坑预警
+
+对照你当前 `src/lab3` 的代码实现，动手写 Lab 4 前务必盯紧这 3 处地方：
+
+1. **新版 Buddy System `kalloc()` 不再自动清零内存！**
+   看 Lab 4 同步过来的 `arch/riscv/kernel/mm.c`：原来 Lab 3 的 `kalloc()` 里有 `memset((void *)r, 0x0, PGSIZE)`，而现在 `kalloc()` 直接调用 `alloc_page()`，**分配出来的物理页里可能残留旧数据（脏字节）**！
+   因此，在以下所有场景申请页面后，**必须手动 `memset(..., 0, PGSIZE)`**：
+   - `vm.c` 的 `create_mapping()` 申请新的二级、三级页表时（否则脏数据会被 MMU 当作合法 PTE 疯狂误读！）；
+   - `task_init()` 为每个进程创建用户页表 `pgd`、申请用户栈时；
+   - ELF 加载时 `[p_vaddr + p_filesz, p_vaddr + p_memsz)` 的 `.bss` 清零区间。
+2. **`init/main.c` 里残留的 `csr_write(sscratch, 0x12345678)` 必须删除或注释！**
+   还记得 Lab 1/3 时为了测试 CSR 读写在 `start_kernel()` 写了这句吗？如果不删掉，S-Mode 下的 `sscratch` 就不是 `0`！一旦发生内核态中断，`_traps` 看到 `sscratch != 0` 会误以为是从用户态进来的，直接把 `sp` 切换成 `0x12345678`，瞬间崩溃！
+3. **`task_init()` 不能把 `_sramdisk` 原地映射给 4 个进程！**
+   查看 `user/getpid.c` 和 `user/printf.c` 可以发现它们都有全局变量（`int counter = 0`、`char buffer[1000]`、`int tail = 0`）。如果 4 个进程直接共享同一份物理页上的 `_sramdisk`，不仅 `counter` 会串台，多个进程还会互相覆盖 `printf` 的 `buffer`。所以必须为每个进程独立 `alloc_pages()` 拷贝一份专用的物理内存再做映射。
+
+---
+
+### 三、 逐步实现路线图（8 步边写边懂）
+
+按“先跑通纯二进制 `uapp.bin` $\rightarrow$ 再升级 ELF 解析加载 `uapp`”两步走，每一步改完都能清晰知道它在整条链路上的作用。
+
+#### Step 1：工程骨架搭建与 Buddy System 同步
+
+1. **从 `os26-fall/src/lab4` 同步新增/替换文件**到你的工作目录：
+   - 替换 `arch/riscv/Makefile`、`arch/riscv/include/mm.h`、`arch/riscv/kernel/mm.c`（引入 buddy system 与 `user/uapp.o` 链接）；
+   - 新增 `include/elf.h` 和整个 `user/` 目录。
+2. **修改 `arch/riscv/kernel/vmlinux.lds`**：在 `.data` 段内部 `_edata = .;` 之后按页对齐加入 `.uapp` 节，用 `_sramdisk` 和 `_eramdisk` 标出用户程序范围：
+   ```lds
+       . = ALIGN(0x1000);
+       _sramdisk = .;
+       *(.uapp .uapp*)
+       _eramdisk = .;
+       . = ALIGN(0x1000);
+   ```
+3. **修改 `arch/riscv/include/defs.h`**：新增用户虚拟地址空间起止宏，与高半核空间完全隔离：
+   ```c
+   #define USER_START (0x0000000000000000) // user space start virtual address
+   #define USER_END (0x0000004000000000)   // user space end virtual address
+   ```
+4. **修改根目录 `Makefile`**：让 `all` 依赖先进入 `user` 编译出 `user/uapp.o`、`user/uapp.bin` 和 `user/uapp`，并在 `clean` 时清理 `user`（同时 `make run` 依赖的根目录构建就能顺畅链接 `../../user/uapp.o`）。顺便检查 `vm.c` 的 `create_mapping()`：在新分配 `pmd` 和 `pte` 页表页后立刻加上 `memset(pmd, 0, PGSIZE)` 与 `memset(pte, 0, PGSIZE)`！
+
+#### Step 2：扩展进程控制块 `proc.h` 与汇编偏移对齐
+
+修改 `arch/riscv/include/proc.h`：
+- 将进程总数改为 1 个 `idle` + 4 个用户进程：`#define NR_TASKS (1 + 4)`（如保留 `#if TEST_SCHED` 兼容，也要确保默认 `NR_TASKS` 为 `1 + 4`）；
+- `struct thread_struct` 新增 `sepc, sstatus, sscratch`；
+- `struct task_struct` 新增 `uint64_t *pgd`（指向该进程私有顶级页表的内核虚拟地址）。
+
+此时 `struct task_struct` 的内存布局和每个成员相对于结构体首地址（即传入 `__switch_to(prev, next)` 的 `a0`、`a1`）的字节偏移如下，**后面写汇编时直接查这张表就不会算错**：
+
+```text
+  偏移量 (bytes)   字段名称                  所属结构
+  ───────────────  ────────────────────────  ───────────────
+  0                state                     task_struct
+  8                counter
+  16               priority
+  24               pid
+  32               thread.ra                 thread_struct
+  40               thread.sp
+  48 ~ 136         thread.s[0] ~ thread.s[11]  (每项 8 字节，共 96 字节)
+  144              thread.sepc
+  152              thread.sstatus
+  160              thread.sscratch
+  168              pgd                       task_struct
+```
+
+#### Step 3：在 `task_init()` 中创建用户进程（阶段一：纯二进制版）
+
+在 `arch/riscv/kernel/proc.c` 的 `task_init()` 中，需要做这几件事：
+1. **给 `idle` 补全页表指针**：`idle->pgd = swapper_pg_dir;`（或者设为 `NULL` 后在 `__switch_to` 单独判空，但直接让 `idle->pgd = swapper_pg_dir` 更统一，切回 `idle` 时不会把 `satp` 写坏），且 `idle->thread.sscratch = 0;`。
+2. **初始化 `task[1] ~ task[NR_TASKS - 1]`**：
+   - `ra` 设为 `(uint64_t)__dummy`，`sp` 设为 `(uint64_t)task[i] + PGSIZE`（内核态栈顶）；
+   - `sepc` 设为 `USER_START`（纯二进制从 0 地址第一条指令开始执行）；
+   - `sstatus` 设为 `(1UL << 18)`：只开启 `SUM` 位（bit 18），让 `SPP`（bit 8）保持为 `0`（返回 U-Mode）；
+   - `sscratch` 设为 `USER_END`（用户态栈顶虚拟地址）。
+3. **建立进程私有页表 `pgd`**：
+   - 调用 `alloc_page()` 分配 4KB 根页表（虽然马上要拷贝整页，仍建议 `memset` 确保干净），再 `memcpy(pgd, swapper_pg_dir, PGSIZE)` 把内核高半核映射整体复制过来；
+   - **映射用户代码与数据（纯二进制）**：计算大小 `sz = (uint64_t)_eramdisk - (uint64_t)_sramdisk`，向上取整得到页数 `nrpages = PGROUNDUP(sz) / PGSIZE`，调用 `alloc_pages(nrpages)` 分配连续物理页并 `memcpy(uapp_mem, _sramdisk, sz)`，调用 `create_mapping(pgd, USER_START, (uint64_t)uapp_mem - PA2VA_OFFSET, sz, 0x1f)`（`U|X|W|R|V`）；
+   - **映射用户态栈**：调用 `alloc_page()` 分配 1 个空页面，**手动 `memset(u_stack, 0, PGSIZE)`**，调用 `create_mapping(pgd, USER_END - PGSIZE, (uint64_t)u_stack - PA2VA_OFFSET, PGSIZE, 0x17)`（`U|W|R|V`，不可执行）。
+
+#### Step 4：更新 `__switch_to` 与 `__dummy`（打通内核到用户态的第一跳）
+
+修改 `arch/riscv/kernel/entry.S`：
+1. **`__switch_to(prev, next)` 扩展**：
+   - 除了原本的 `ra, sp, s0~s11`（偏移 `32 ~ 136`），依次把当前硬件的 `sepc, sstatus, sscratch` 读出并存入 `prev` 的 `144(a0), 152(a0), 160(a0)`；
+   - 从 `next` 的 `144(a1), 152(a1), 160(a1)` 恢复 `sepc, sstatus, sscratch`；
+   - 读取 `next->pgd`（即 `ld t0, 168(a1)`），注意这是**高半核虚拟地址**，必须先减去 `PA2VA_OFFSET`（`0xffffffdf80000000`）转成物理地址，右移 12 位得到 PPN，最高 4 位拼上 `8`（Sv39 模式），写入 `satp` 后紧跟 `sfence.vma zero, zero` 刷新 TLB。
+2. **`__dummy` 极简改造**：
+   之前 Lab 2/3 是 `la t0, dummy; csrw sepc, t0; sret`。现在因为 `sepc`、`sstatus`、`sscratch`、`satp` 都已经在 `__switch_to` 里加载成新进程的初始值了，`__dummy` 只需做一件事——**把栈切换成用户态栈**，然后 `sret`！
+   ```asm
+   __dummy:
+       csrrw sp, sscratch, sp  # 交换后：sp = USER_END(用户栈), sscratch = KERN_STACK(内核栈)
+       sret                    # 降权为 U-Mode，PC 跳转到 sepc (USER_START / e_entry)
+   ```
+   **走一遍首次调度链条**：`start_kernel()` 调 `schedule()` $\rightarrow$ `switch_to(task[next])` $\rightarrow$ `__switch_to` 载入新进程页表、`sepc`、`sstatus`、`sscratch` 和 `ra=__dummy` $\rightarrow$ `__switch_to` 的 `ret` 跳进 `__dummy` $\rightarrow$ `csrrw sp, sscratch, sp` 切换双栈 $\rightarrow$ `sret` 瞬间降级到 U-Mode 开始执行第一条用户指令！
+
+#### Step 5：重写 `_traps`（双栈进出 + 完整 `pt_regs` 现场）
+
+对照“核心机制 3 与 4”理顺 `entry.S` 里 `_traps` 的完整执行顺序：
+
+1. **入口双栈探测与切换**：
+   - `csrrw t0, sscratch, t0` 判断原 `sscratch` 是否为 0；
+   - `beqz t0, from_kern`：如果原本是 0（来自 S-Mode 内核），再 `csrrw t0, sscratch, t0` 换回来，`addi sp, sp, -272` 分配帧，先存一个原始内核 `sp` 副本（`addi t0, sp, 272; sd t0, 16(sp)` 或分配前暂存）准备保存；
+   - `from_user`（来自 U-Mode）：把 `t0` 和 `sscratch` 换回来，`csrrw sp, sscratch, sp` 正式拿到内核栈 `sp`，`addi sp, sp, -272` 分配帧，把此时藏在 `sscratch` 里的用户态 `sp` 经由 `t0` 存进 `16(sp)`，最后 `csrw sscratch, zero` 清零 `sscratch`。
+2. **保存上下文并调用 `trap_handler`**：
+   - 把 `x1, x3~x31`（注意不要覆盖刚才用来存用户 `sp` 之前的 `t0` 原值！安全顺序是：进入 `from_user` 分配 `sp` 栈帧后，立刻先把**原始 `t0`** 存进 `40(sp)`，再自由拿 `t0` 当中转寄存器读取 `sscratch`、`sepc`、`sstatus` 存进栈帧）、`sepc`（`256(sp)`）、`sstatus`（`264(sp)`）全部落栈；
+   - 准备 3 个 C 参数：`csrr a0, scause`、`csrr a1, sepc`、`mv a2, sp`，执行 `call trap_handler`。
+3. **退出恢复与 `SPP` 判别**：
+   - 先从 `256(sp)` 恢复 `sepc`，从 `264(sp)` 恢复 `sstatus`（留在某个寄存器如 `t0` 同时检查第 8 位 `SPP`：`andi t1, t0, 0x100`）；
+   - 如果 `t1 == 0`（`SPP == 0`，说明要**返回用户态**）：先算出内核栈顶 `addi t0, sp, 272`，执行 `csrw sscratch, t0` 把内核栈寄存在 `sscratch`；如果是内核态返回则跳过这步，保持 `sscratch == 0`；
+   - 恢复 `x1, x3~x31`（包括可能已经被 `sys_getpid` 或 `sys_write` 修改过的 `x10`/`a0`！）；
+   - **最后一步恢复 `sp`**：`ld sp, 16(sp)`（千万不能用 `addi sp, sp, 272`，因为如果是返回用户态，需要恢复的是用户态的 `sp`！），然后 `sret`！
+
+#### Step 6：实现系统调用 `syscall.c` / `syscall.h` 与更新 `trap_handler`
+
+1. 在 `arch/riscv/include/trap.h`（或 `syscall.h`）中严格按照 `entry.S` 的偏移定义 `struct pt_regs`：
+   ```c
+   struct pt_regs {
+       uint64_t x[32];    // x[0]..x[31]，其中 x[10]=a0, x[11]=a1, x[12]=a2, x[17]=a7
+       uint64_t sepc;
+       uint64_t sstatus;
+   };
+   ```
+   用 `uint64_t x[32]` 比拆成 32 个单独成员简洁得多，而且 `x[10]` 就是 `a0`、`x[17]` 就是 `a7`，下标直接对应 `x0 ~ x31` 寄存器编号，一眼就能核对偏移 `8 * i`。
+2. 在 `arch/riscv/include/syscall.h` 与 `arch/riscv/kernel/syscall.c` 实现两个系统调用：
+   - `#define SYS_WRITE 64`，`#define SYS_GETPID 172`（注意区分内核态 `arch/riscv/include/syscall.h` 和用户态 `user/syscall.h`）；
+   - `uint64_t sys_write(unsigned int fd, const char *buf, size_t count)`：当 `fd == 1` 时把用户态缓冲区 `buf` 的 `count` 个字符输出到控制台（注意 `user/printf.c` 第 293 行末尾加了 `'\0'` 且 `tail` 包含这个空字符，逐字符用 `printk("%c", buf[i])` 或直接安全输出 `buf` 并返回实际写入的字符数 `count`）；
+   - `uint64_t sys_getpid()`：直接返回 `current->pid`。
+3. 更新 `arch/riscv/kernel/trap.c` 中的 `trap_handler(uint64_t scause, uint64_t sepc, struct pt_regs *regs)`：
+   - 当 `(scause >> 63) == 0` 且 `(scause & 0xff) == 8`（`Environment call from U-mode`）时：
+     - 读取系统调用号 `regs->x[17]`（`a7`）；
+     - 若为 `SYS_WRITE`，调用 `sys_write((unsigned int)regs->x[10], (const char *)regs->x[11], (size_t)regs->x[12])`，返回值写回 `regs->x[10]`；
+     - 若为 `SYS_GETPID`，调用 `sys_getpid()`，返回值写回 `regs->x[10]`；
+     - **切记执行 `regs->sepc += 4;`**（让 `entry.S` 退出时从 `pt_regs` 恢复的 `sepc` 指向 `ecall` 的下一条指令）。
+
+#### Step 7：调整时钟中断并验证阶段一（纯二进制 `uapp.bin`）
+
+1. 修改 `arch/riscv/kernel/head.S`：将开启全局中断 `csrs sstatus, t0`（`sstatus.SIE = 1`）的 3 行代码注释掉；
+2. 修改 `init/main.c`：
+   - 删除/注释掉 `csr_write(sscratch, 0x12345678);`（以及读出打印），确保内核态 `sscratch` 始终为 `0`；
+   - 在 `test()` 之前显式调用 `schedule();`，让操作系统启动完立即切入优先级最高的用户进程运行，不再空等第一个时钟中断。
+3. 执行 `make clean && make run`，确认看到 4 个用户态进程交替抢占，连续打印 `[U-MODE] pid: x, sp is 0000003fffffffe0, this is print No.y`，且各自 `counter` 独立递增不串台！
+
+#### Step 8：升级到阶段二（ELF 解析与按 Segment 加载）
+
+阶段一验证无误后，正式切回完整 ELF 流程：
+
+1. 修改 `user/uapp.S`：将 `.incbin "uapp.bin"` 改为 `.incbin "uapp"`（这样嵌入内核的是完整 ELF64 可执行文件，包含 `Elf64_Ehdr` 文件头与多个 `Elf64_Phdr` 程序头）。
+2. 在 `proc.c` 中编写 `load_program(struct task_struct *task)` 并在 `task_init()` 中替换阶段一的 `uapp.bin` 拷贝映射逻辑。核心难点是**处理未按页对齐的段虚拟地址 `p_vaddr` 以及 `.bss` 尾部清零**，看图就懂：
+
+```text
+  物理分配区间（从 alloc_va 开始，共 N 页，按 4KB 对齐）
+  ┌────────────┬─────────────────────────────┬───────────────┬────────────┐
+  │ 0 填充空隙  │ 拷贝文件数据 (p_filesz)      │ 清零 .bss      │ 页尾剩余    │
+  │ offset 字节 │ 从 _sramdisk + p_offset 复制 │ msz - fsz     │ 留空/清零   │
+  └────────────┴─────────────────────────────┴───────────────┴────────────┘
+  ▲            ▲                             ▲               ▲            ▲
+  PGROUNDDOWN  p_vaddr                       + p_filesz      + p_memsz    PGROUNDUP
+  (p_vaddr)                                                               (p_vaddr+p_memsz)
+```
+
+实现 `load_program` 的关键公式一步不差：
+1. 读取文件头：`Elf64_Ehdr *ehdr = (Elf64_Ehdr *)_sramdisk;`
+2. 定位程序头表：`Elf64_Phdr *phdrs = (Elf64_Phdr *)(_sramdisk + ehdr->e_phoff);`
+3. 遍历 `i = 0 .. ehdr->e_phnum - 1`，仅处理 `phdr->p_type == PT_LOAD` 的段：
+   - **计算页内偏移**：`uint64_t offset = phdr->p_vaddr & (PGSIZE - 1);`（对应图里开头的空白偏移，比如 `0x100e8` 的 `offset = 0xe8`）；
+   - **计算总页数**：从 `PGROUNDDOWN(phdr->p_vaddr)` 到 `PGROUNDUP(phdr->p_vaddr + phdr->p_memsz)` 的页数：`uint64_t nrpages = (PGROUNDUP(phdr->p_vaddr + phdr->p_memsz) - PGROUNDDOWN(phdr->p_vaddr)) / PGSIZE;`
+   - **分配并整段清零**（一举解决头部空隙和尾部 `.bss` 清零）：`void *seg_mem = alloc_pages(nrpages); memset(seg_mem, 0, nrpages * PGSIZE);`
+   - **精确拷贝文件数据**：`memcpy((char *)seg_mem + offset, _sramdisk + phdr->p_offset, phdr->p_filesz);`（切记把目的地址跳过 `offset`，否则入口地址 `0x100e8` 处的指令会被写偏到 `0x10000`！）；
+   - **转换权限位并建映射**：
+     ```c
+     uint64_t perm = (1 << 4) | 0x1; // U | V
+     if (phdr->p_flags & PF_R) perm |= (1 << 1);
+     if (phdr->p_flags & PF_W) perm |= (1 << 2);
+     if (phdr->p_flags & PF_X) perm |= (1 << 3);
+     create_mapping(task->pgd, PGROUNDDOWN(phdr->p_vaddr), (uint64_t)seg_mem - PA2VA_OFFSET, nrpages * PGSIZE, perm);
+     ```
+4. **更新入口地址**：`task->thread.sepc = ehdr->e_entry;`（不再是 `USER_START`，例如在 `readelf` 里会是 `0x100e8` 附近）。
+5. 再次 `make clean && make run`，确认 ELF 模式下同样正常运行且 4 个进程各打各的。
+
+---
+
+### 四、 5 道思考题核心要点速览
+
+1. **我们在实验中使用的用户态线程和内核态线程的对应关系是怎样的？**
+   **一对一（1:1）模型**。本实验在 `task_init` 中创建的每一个用户态进程 `task[i]`（$i = 1..4$）都在内核中一一对应唯一一个 `task_struct` 调度实体和唯一一个 4KB 内核态栈；当该用户进程执行系统调用或被中断陷入内核时，便直接在它自己对应的这个内核执行流和内核栈上运行，由内核调度器统一按 `task_struct` 调度。
+2. **系统调用返回为什么不能直接修改寄存器？**
+   因为在 `_traps` 进入内核调用 C 函数 `trap_handler` 之前，汇编已经将用户态的所有通用寄存器保存到了内核栈顶的 `pt_regs` 结构体中，而返回用户态前 `_traps` 结尾会从 `pt_regs` 把所有通用寄存器重新 `ld` 加载回 CPU。如果直接在 C 代码（或内联汇编）里改物理寄存器 `a0`，一是在后续 C 函数执行和返回过程中随时会被编译器破坏，二是退回汇编后会被 `ld x10, 80(sp)` 原样覆盖。因此必须直接修改 `regs` 中保存的 `a0` 备份，等退出恢复现场时自然写入物理寄存器 `a0`。
+3. **针对系统调用，为什么要手动将 `sepc + 4`？**
+   RISC-V 中执行 `ecall` 触发的是**同步异常（Exception）**而非异步中断。硬件发生异常时，默认把“引发异常的那条指令本身的地址”（即 `ecall` 的 PC）存入 `sepc`，以便操作系统在修复缺页等问题后可以原地重试这条指令；但系统调用的目的恰恰是“执行完本次服务后继续往下跑”，而一条标准的 `ecall` 指令占 4 字节，因此必须由内核软件手动将保存的 `sepc` 加 4 跳过 `ecall`，否则 `sret` 后会再次执行同一条 `ecall` 陷入无限系统调用死循环。
+4. **为什么 Phdr 中 `p_filesz` 和 `p_memsz` 是不一样大的，它们分别表示什么？**
+   `p_filesz` 表示该 Segment 在磁盘 ELF 文件中实际占用存储空间的字节数；`p_memsz` 表示该 Segment 加载到虚拟内存运行时总共需要占据的字节数。两者通常满足 `p_memsz >= p_filesz`，多出来的那部分空间 `[p_vaddr + p_filesz, p_vaddr + p_memsz)` 正好对应程序中的 **`.bss` 节（未初始化或初值为 0 的全局/静态变量）**。这些变量在运行前全部是 0，编译器没必要在磁盘 ELF 文件里存一堆占地方的 `0`，只需在文件头里记下更大的 `p_memsz`，由加载器在运行时开辟足够内存并把多出的部分统一清零即可。
+5. **为什么多个进程的栈虚拟地址可以相同？用户态程序有没有方法知道栈所在的物理地址？**
+   - **第一问**：因为每个进程都拥有自己**独立的页表 `pgd`**，MMU 在做虚拟地址到物理地址转换时查的是各自不同的三级页表。虽然不同进程的栈虚拟地址都映射在 `[USER_END - PGSIZE, USER_END)`（例如 `sp` 都是 `0x3fffffffe0`），但它们私有页表末级 PTE 指向的物理页帧号 PPN 各自来自不同的 `alloc_page()` 调用，互不重叠，因此既不会冲突又能让所有程序采用完全统一的内存布局。
+   - **第二问**：**正常运行的 U-Mode 用户态程序无法直接得知栈所在的物理地址**。因为页表全部存放在只有 S-Mode 才能访问的高半核内核空间（`PTE[U] = 0`），用户态既不能读取 `satp` 等特权 CSR（否则触发非法指令异常），也无法越权读取内核页表；它只能看到虚拟地址 `sp`，地址翻译对用户程序完全透明。
+
+---
+
+### 五、 实验验收（Checkoff）5 大 GDB 考核点直击与实操秘籍
+
+正式实验开始后，验收通常会从下面 5 个实操中抽题现场用 GDB 演示，提前把每个动作的原理和命令记熟：
+
+#### 考核点 1：通过 `_sramdisk` 和 `_eramdisk` 定位内核中的 ELF 二进制并读取 ELF Header
+
+- **原理**：`_sramdisk` 是内嵌在内核 `.data` 段里的 ELF 文件首字节地址，恰好就是 `Elf64_Ehdr` 结构体起点（前 4 字节魔数固定为 `0x7f, 'E', 'L', 'F'`）。
+- **GDB 实操**：
+  ```gdb
+  (gdb) b load_program
+  (gdb) c
+  (gdb) p/x &_sramdisk
+  (gdb) p/x &_eramdisk
+  (gdb) x/16xb &_sramdisk
+  (gdb) p/x *(Elf64_Ehdr *)&_sramdisk
+  ```
+  把输出里的 `e_ident`（前 4 字节 `7f 45 4c 46`）、`e_entry`、`e_phoff`、`e_phnum` 指给助教看，并与 `readelf -h user/uapp` 的输出一一印证。
+
+#### 考核点 2：建立用户态虚拟内存映射后，对比 ELF `.text` 原始字节与用户进程代码区二进制内容
+
+- **原理**：先用 `readelf -S user/uapp` 查出 `.text` 节在 ELF 文件里的偏移 `Off` 和加载虚拟地址 `Address`；内核通过 `load_program` 拷贝并映射后，在切换页表完成（或已经停在用户态/刚进系统调用）时，分别检查内核里 ELF 原始位置 `_sramdisk + Off` 和用户空间虚拟地址 `Address` 处的机器码，两边应当一字不差。
+- **GDB 实操**：假设 `readelf -S user/uapp` 显示 `.text` 在 `Address = 0x100e8`、`Off = 0xe8`（也可以直接看 `Elf64_Phdr` 的 `p_vaddr` 与 `p_offset`）：
+  ```gdb
+  # 前提：当前 satp 已经切换到某个用户进程的 pgd（例如断点打在 __dummy 的 sret 处或 trap_handler 处）
+  (gdb) x/8xw ((char *)&_sramdisk + 0xe8)
+  (gdb) x/8xw 0x100e8
+  ```
+  两行输出打印出来的 16 进制机器码完全一致，证明 ELF 加载与用户态三级页表映射完全正确！
+
+#### 考核点 3：将 `sstatus.SUM` 清零，拦截访存异常并结合汇编解释原因
+
+- **原理**：`sys_write` 需要从内核态（S-Mode）去读用户传过来的 `buf` 字符串（该地址位于 `PTE[U] = 1` 的用户页）。如果我们在 `task_init()` 初始化 `sstatus` 时故意把 `SUM` 位（`1 << 18`）去掉（即 `sstatus = 0`），当用户态调用 `printf` $\rightarrow$ `ecall` $\rightarrow$ `sys_write` 读取 `buf` 时，硬件发现处于 S-Mode 却在访问 `U=1` 页面且 `SUM=0`，立刻触发 **`scause = 13`（Load Page Fault）**！
+- **GDB 验证与解释**：
+  1. 在 `task_init()` 中把 `task[i]->thread.sstatus` 临时改成 `0`（清零 `SUM`），重新编译后在 `trap_handler` 打断点并 `c`；
+  2. 第一次进 `trap_handler` 是 `scause = 8`（`ecall`），继续 `c`，很快会拦截到 `scause = 13`（`0xd`）：
+     ```gdb
+     (gdb) p/x scause
+     (gdb) p/x sepc
+     (gdb) x/5i sepc
+     (gdb) i r sstatus
+     ```
+  3. 结合反汇编指给助教看：`sepc` 正指向 `sys_write` 中通过指针解引用读取用户缓冲区（`lb`/`lbu` 指令）的那一条指令，同时查看目的源地址寄存器（位于 `0x1xxxx` 用户地址空间，属于 `U=1` 页）与 `sstatus` 的 bit 18（`SUM=0`），清楚说明“S-Mode 关闭 `SUM` 后被硬件禁止访问用户态页表项对应的内存，因此触发 Load Page Fault”。
+
+#### 考核点 4：去掉 `sepc += 4`，记录返回时的 `pc`、`sepc` 与后续现象并解释原因
+
+- **原理**：在 `trap_handler` 处理完系统调用后临时注释掉 `regs->sepc += 4;`，执行到 `_traps` 末尾的 `sret` 时，观察 `sret` 后硬件把 PC 恢复成 `sepc`。
+- **GDB 验证与解释**：
+  1. 在 `_traps` 末尾的 `sret` 处打断点运行；
+  2. `sret` 执行前：
+     ```gdb
+     (gdb) i r pc sepc
+     (gdb) x/2i $sepc
+     ```
+     可以看到 `$sepc` 正指着用户程序里的 `ecall` 指令（比如 `getpid()` 里的 `ecall`）；
+  3. 单步 `si` 穿过 `sret`：
+     ```gdb
+     (gdb) si
+     (gdb) i r pc sepc
+     ```
+     会发现 `$pc` 跳到了刚才的 `$sepc` 地址，正对着还是那条 `ecall` 指令！接下来一旦继续运行，CPU 立刻再次执行这条 `ecall`，重新触发 `scause = 8` 回到内核 `sys_getpid`，**无限循环重复同一个系统调用**，程序永远走不到 `ecall` 后面的 `printf`（若被中断的是 `SYS_WRITE`，则会发现串口一直在疯狂刷同一个重复输出或者卡死在系统调用里）。
+
+#### 考核点 5：分别在用户态 `ecall` 和内核 `syscall` 打断点，观察寄存器与传入参数的对应关系
+
+- **原理**：先通过反汇编 `user/uapp.elf` 或 `user/uapp.asm` 找出 `printf` 里 `SYS_WRITE` 那条 `ecall` 的准确虚拟地址（假设反汇编看到的地址是 `0x11124`）。注意：**不要提前在未建映射前随便下硬件断点，最好等进一次内核或切到用户页表后再 `b *0x11124`（或直接在未开启虚拟内存后用硬件断点 `hb *0x11124`）**，然后同时在内核 `trap_handler` / `sys_write` 下断点。
+- **GDB 实操**：
+  ```gdb
+  # 1. 先查看 user/uapp.asm 找到 printf 里 SYS_WRITE 的 ecall 地址（例如 0x11124）
+  (gdb) b *0x11124
+  (gdb) b sys_write
+  (gdb) c
+  ```
+  - 当停在用户态 `ecall` 处时，查看发起调用瞬间的通用寄存器：
+    ```gdb
+    (gdb) i r a7 a0 a1 a2
+    (gdb) x/s $a1
+    ```
+    记下 `a7 = 64`（`0x40`）、`a0 = 1`（`fd`）、`a1 = buf 地址`、`a2 = count`；
+  - 继续 `c`，停在内核态 `sys_write` 时：
+    ```gdb
+    (gdb) p/x fd
+    (gdb) p/x buf
+    (gdb) p/x count
+    (gdb) x/s buf
+    ```
+    对照输出：用户态 `a0, a1, a2` 的数值先被 `_traps` 原封不动保存到内核栈 `pt_regs` 的 `x[10], x[11], x[12]`，再由 `trap_handler` 取出作为参数精确传给了 `sys_write(fd, buf, count)`，两边完全一致，完整串起从用户态汇编到内核态 C 处理函数的系统调用全链路！
 
