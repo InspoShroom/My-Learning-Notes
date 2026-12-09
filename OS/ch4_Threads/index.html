@@ -1116,7 +1116,7 @@
 <p>当使用多线程实现时，程序会创造出三个相互独立的线程，分别运行三个操作，主函数只需要等待线程完成各自工作即可。这样，当某个线程因为网络阻塞发生等待时，OS会自动把CPU切换到其他的线程任务，实现了高响应速度。</p>
 <h3 id="single-multithreaded-processes">Single &amp; Multithreaded Processes</h3>
 <p><strong>进程时操作系统分配资源的基本单位，线程是CPU调度的基本单位。</strong></p>
-<p><img src="./assets/ch4_Threads/image-20261208183751827.png" alt="image-20261208183751827" style="zoom: 50%;" /></p>
+<p><img src="./assets/ch4_Threads/single_vs_multi.png" alt="Single-threaded vs multithreaded process resource sharing" style="zoom: 50%;" /></p>
 <p>同一个进程内的多个线程相互协作完成同一个任务，它们共享：</p>
 <ol>
 <li>代码段 (code)：执行相同的程序指令</li>
@@ -1160,12 +1160,12 @@
 <p><strong>并发 (Concurrency)</strong>：</p>
 <p>单核CPU上OS通过时间片轮转等调度算法，快速交替执行多个任务。</p>
 <p>从宏观上来看像是所有任务在同时进行，但是微观的一瞬间，CPU核心上只有一个任务在运行。</p>
-<p><img src="./assets/ch4_Threads/image-20261208183718390.png" alt="image-20261208183718390" style="zoom: 33%;" /></p>
+<p><img src="./assets/ch4_Threads/concurrency.png" alt="Concurrent execution timeline on a single core" style="zoom: 33%;" /></p>
 </li>
 <li>
 <p><strong>并行 (Parallelism)</strong>：</p>
 <p>多核CPU，多个核心在同时执行不同的任务。</p>
-<p><img src="./assets/ch4_Threads/image-20261208183927955.png" alt="image-20261208183927955" style="zoom: 33%;" /></p>
+<p><img src="./assets/ch4_Threads/parallelism.png" alt="Parallel execution timeline on two CPU cores" style="zoom: 33%;" /></p>
 </li>
 </ul>
 <p><strong>并行一定是并发，但并发不一定是并行。</strong></p>
@@ -1192,14 +1192,14 @@
 <p>将多个用户级线程全部映射到单个内核线程上。</p>
 <p>很多程序都是I/O-bound程序，即I/O密集型程序。限制其运行速度的主要因素是输入输出的等待，而不是CPU计算，它的CPU利用率往往很低。 </p>
 <p>如果是一个同步I/O设计程序，它在等IO时，会进行一个system call，这样整个进程都会进入waiting状态。</p>
-<p><img src="./assets/ch4_Threads/image-20261208192141311.png" alt="image-20261208192141311" style="zoom:25%;" /></p>
+<p><img src="./assets/ch4_Threads/many_to_one.png" alt="Many-to-One multithreading model" style="zoom:25%;" /></p>
 <ul>
 <li><strong>特点</strong>：线程管理在用户空间完成，调度极为高效；但完全无法发挥多核 CPU 的并行能力，且一个线程阻塞会导致整个进程全体阻塞。</li>
 <li>例如：早期 Solaris Green Threads、GNU Portable Threads。</li>
 </ul>
 <h4 id="one-to-one-model">One-to-One Model</h4>
 <p>每一个用户级线程严格对应一个独立的内核级线程。</p>
-<p><img src="./assets/ch4_Threads/image-20261208192656049.png" alt="image-20261208192656049" style="zoom:25%;" /></p>
+<p><img src="./assets/ch4_Threads/one_to_one.png" alt="One-to-One multithreading model" style="zoom:25%;" /></p>
 <ul>
 <li><strong>特点</strong>：<ol>
 <li>并发度最高，能解决多对一模型的阻塞问题，发挥多核CPU的性能；</li>
@@ -1210,7 +1210,7 @@
 </ul>
 <h4 id="many-to-many-model">Many-to-Many Model</h4>
 <p>将 <span class="arithmatex">\(M\)</span> 个用户级线程多路复用到 <span class="arithmatex">\(N\)</span> 个内核级线程上，通常满足 <span class="arithmatex">\(M \ge N\)</span>。</p>
-<p><img src="./assets/ch4_Threads/image-20261208192925752.png" alt="image-20261208192925752" style="zoom:25%;" /></p>
+<p><img src="./assets/ch4_Threads/many_to_many.png" alt="Many-to-Many multithreading model" style="zoom:25%;" /></p>
 <ul>
 <li><strong>特征</strong>：<ol>
 <li>兼具灵活与高并发。开发者可以根据业务需要随心创建任意多的用户线程，而无需担心耗尽内核资源；内核只需维护适量数量的内核线程。</li>
@@ -1221,7 +1221,7 @@
 </ul>
 <h4 id="two-level-model">Two-level Model</h4>
 <p>多对多模型的一种特殊变体。在整体维持多对多复用的同时，允许对某些要求极高、不能被挤占的关键用户线程进行特批，将其永久绑定到某个专属的内核线程上。</p>
-<p><img src="./assets/ch4_Threads/image-20261208193454039.png" alt="image-20261208193454039" style="zoom:25%;" /></p>
+<p><img src="./assets/ch4_Threads/two_level.png" alt="Two-Level multithreading model" style="zoom:25%;" /></p>
 <ul>
 <li><strong>例如</strong>：IRIX、HP-UX、Tru64 UNIX、Solaris 8 及更早版本。</li>
 </ul>
@@ -1336,7 +1336,7 @@
 </ul>
 <div align="center">
 
-<img src="./assets/ch4_java_thread_states.png" alt="ch4_java_thread_states" style="zoom: 50%;" />
+<img src="./assets/ch4_Threads/java_thread_states.png" alt="Java thread lifecycle state diagram" style="zoom: 50%;" />
 
 </div>
 

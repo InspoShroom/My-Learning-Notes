@@ -1733,7 +1733,7 @@
 <li>
 <p>理解sbi.c文件</p>
 <p>头文件中写的结构体，只是一个容器，用来将值装成C语言能够返回的东西；真正的核心是里面的内联汇编。</p>
-<p><img src="./assets/image-20261020174847034.png" alt="image-20261020174847034" style="zoom:50%;" /></p>
+<p><img src="./assets/About_Lab/sbi_header.png" alt="sbi.h struct sbiret and SBI function declarations" style="zoom:50%;" /></p>
 <p>要分清，sbi.h文件中最开始的struct是<strong>结构体</strong>，而后面的都是返回结构体的<strong>函数！</strong></p>
 <p>mv 是伪指令，即move。汇编器展开成：addi 目标，源，0；即将源寄存器的值抄到目标寄存器</p>
 </li>
@@ -1909,7 +1909,7 @@
 </li>
 <li>
 <p>csrr 是伪指令。 csrr rd，csr 展开成 csrrs rd，csr，x0，只读。x0恒为0</p>
-<p><img src="./assets/image-20261020192453459.png" alt="image-20261020192453459" style="zoom:50%;" /></p>
+<p><img src="./assets/About_Lab/csr_insts.png" alt="Table of RISC-V CSR read/write instructions" style="zoom:50%;" /></p>
 </li>
 </ul>
 </li>
@@ -1917,8 +1917,8 @@
 <p>trap处理函数</p>
 <p>先判断是中断还是异常，异常就打印未处理异常；是中断再看编号，等于5说明是时钟中断，打印并重设；否则是其他中断</p>
 <p>S态时钟中断编号</p>
-<p><img src="./assets/image-20261020193203882.png" alt="image-20261020193203882" style="zoom:50%;" /></p>
-<p><img src="./assets/image-20261020193101848.png" alt="image-20261020193101848" style="zoom:50%;" /></p>
+<p><img src="./assets/About_Lab/intr_codes.png" alt="RISC-V interrupt cause codes table" style="zoom:50%;" /></p>
+<p><img src="./assets/About_Lab/timer_intr_flow.png" alt="Timer interrupt handling sequence overview" style="zoom:50%;" /></p>
 <p><strong>怎么判断是时钟中断</strong></p>
 <p>scause 的高位是标志位。最高位为 1 表示这次是 interrupt，为 0 表示 exception。</p>
 <p>剩下的低位是原因编号。S 态的时钟中断编号是 5，叫 STIP，也就是 supervisor timer interrupt pending。</p>
@@ -2060,7 +2060,7 @@ finish</p>
 <li>
 <p>虚拟内存布局</p>
 <p>实验中使用的布局是RISC-V Linux Kernel v5.16 前 Sv39 的内存布局。</p>
-<p><img src="./assets/About_Lab/image-20261124171249566.png" alt="image-20261124171249566" style="zoom: 67%;" /></p>
+<p><img src="./assets/About_Lab/sv39_vm_layout.png" alt="RISC-V Sv39 virtual memory layout" style="zoom: 67%;" /></p>
 <p>其中的低位部分叫做用户空间 user place，高位部分叫做 kernel space，中间是非法地址。因为我们<strong>还没引入用户态程序（Lab4中）</strong>，所以只需要关注kernel space。</p>
 <p>为什么这么分，后面有详细解释。</p>
 </li>
@@ -2096,12 +2096,12 @@ $<span class="arithmatex">\(\text{VA} = \text{PA} + \text{PA2VA\_OFFSET}\)</span
 </ol>
 <p>satp（Supervisor Address Translation and Protection Register）是 RISC-V 中控制虚拟内存分页模式的寄存器，可以理解为虚拟内存管理的总开关。</p>
 <p>结构如下：</p>
-<p><img src="./assets/About_Lab/image-20261201174217130.png" alt="image-20261201174217130" style="zoom: 33%;" /></p>
+<p><img src="./assets/About_Lab/satp_format.png" alt="RISC-V satp register bit layout" style="zoom: 33%;" /></p>
 <ul>
 <li>
 <p><strong>MODE字段</strong></p>
 <p>最高的4位，总开关，决定是否使用虚拟地址，以及具体的对应模式。</p>
-<p><img src="./assets/About_Lab/image-20261201174331005.png" alt="image-20261201174331005" style="zoom:33%;" /></p>
+<p><img src="./assets/About_Lab/satp_modes.png" alt="RV64 satp MODE field encoding table" style="zoom:33%;" /></p>
 <p>我们的实验中需要赋为8，只要修改后，整个CPU的MMU硬件会全局生效。从这时刻开始，所有S、U态的指令，都需要经过MMU查页表翻译为物理地址。</p>
 </li>
 <li>
@@ -2113,7 +2113,7 @@ $<span class="arithmatex">\(\text{VA} = \text{PA} + \text{PA2VA\_OFFSET}\)</span
 <p><strong>PPN （Physical Page Number）</strong></p>
 <p>低44位内容，翻译过来是物理页号，表示根页表的物理地址。</p>
 <p>在Sv39中，虚拟地址和物理地址结构如下规定和切分：</p>
-<p><img src="./assets/About_Lab/image-20261201175007327.png" alt="image-20261201175007327" style="zoom:33%;" /></p>
+<p><img src="./assets/About_Lab/sv39_va_pa.png" alt="Sv39 virtual and physical address bit fields" style="zoom:33%;" /></p>
 <p>也就是说对于64位的地址内容，虚拟地址只有低39位有效，物理地址只有低56位有效。即然物理地址是56位，那么为什么我们只存储了44位的PPN，而不直接存这个物理基地址呢？</p>
 <ol>
 <li>首先，对于页表，其在物理内存中要严格以4KB/4096Byte对齐；</li>
@@ -2129,9 +2129,9 @@ $<span class="arithmatex">\(\text{VA} = \text{PA} + \text{PA2VA\_OFFSET}\)</span
 <p>Sv39支持三级页表结构。</p>
 <p>结合前面的虚拟地址结构和切分，其中的VPN（virtual page number）代表了每级页表的虚拟页号，PPN分别代表了每级页表的物理页号，低12位表示页内偏移。</p>
 <p>页表项（PTE：page table entry）如下：</p>
-<p><img src="./assets/About_Lab/image-20261201180622175.png" alt="image-20261201180622175" style="zoom:33%;" /></p>
-<p><img src="./assets/About_Lab/image-20261201181012222.png" alt="image-20261201181012222" style="zoom:33%;" /></p>
-<p><img src="./assets/About_Lab/image-20261201180711272.png" alt="image-20261201180711272" style="zoom:33%;" /></p>
+<p><img src="./assets/About_Lab/sv39_pte.png" alt="Sv39 page table entry bit layout" style="zoom:33%;" /></p>
+<p><img src="./assets/About_Lab/sv39_pte_flags.png" alt="Explanation of common Sv39 PTE flag bits" style="zoom:33%;" /></p>
+<p><img src="./assets/About_Lab/sv39_page_walk.png" alt="Sv39 three-level page table walk diagram" style="zoom:33%;" /></p>
 <p>整个查表过程如下：</p>
 <ol>
 <li>

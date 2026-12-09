@@ -1430,7 +1430,7 @@
 </li>
 <li>
 <p>例子:</p>
-<p><img alt="image-20260310110012607" src="../figures/chap2/image-20260310110012607.png" width="33%" /></p>
+<p><img alt="Natural join example on relations r and s" src="../assets/chap.2/natural_join.png" width="33%" /></p>
 </li>
 </ul>
 </li>
@@ -1452,9 +1452,9 @@
 </li>
 <li>
 <p>例子:</p>
-<p><img alt="image-20260310111614767" src="../figures/chap2/image-20260310111614767.png" width="50%" /></p>
-<p><img alt="image-20260310111551030" src="../figures/chap2/image-20260310111551030.png" width="50%" /></p>
-<p><img alt="image-20260310111602483" src="../figures/chap2/image-20260310111602483.png" width="50%" /></p>
+<p><img alt="Left outer join example between instructor and teaches" src="../assets/chap.2/left_join.png" width="50%" /></p>
+<p><img alt="Right outer join example between instructor and teaches" src="../assets/chap.2/right_join.png" width="50%" /></p>
+<p><img alt="Full outer join example between instructor and teaches" src="../assets/chap.2/full_join.png" width="50%" /></p>
 </li>
 </ul>
 </li>
@@ -1483,7 +1483,7 @@
 </li>
 <li>
 <p>记作: </p>
-<p><img alt="image-20260310143725961" src="../figures/chap2/image-20260310143725961.png" width="67%" /></p>
+<p><img alt="Relational algebra assignment operation example" src="../assets/chap.2/assignment_op.png" width="67%" /></p>
 </li>
 <li>
 <p><strong>Division Operation(<span class="arithmatex">\(÷\)</span>)除运算</strong></p>
@@ -1496,9 +1496,9 @@
 </li>
 <li>
 <p>例子: </p>
-<p><img alt="image-20260310150431978" src="../figures/chap2/image-20260310150431978.png" width="67%" /></p>
-<p><img alt="image-20260310150452470" src="../figures/chap2/image-20260310150452470.png" width="33%" /></p>
-<p><img alt="image-20260310150556312" src="../figures/chap2/image-20260310150556312.png" width="33%" /></p>
+<p><img alt="Division operation scenario finding students who took all Biology courses" src="../assets/chap.2/division_bio.png" width="67%" /></p>
+<p><img alt="Division operation example with two-column relation r and one-column relation s" src="../assets/chap.2/division_table_1.png" width="33%" /></p>
+<p><img alt="Division operation example with five-column relation r and two-column relation s" src="../assets/chap.2/division_table_2.png" width="33%" /></p>
 </li>
 </ul>
 <h4 id="null-value">空值(null value)</h4>
@@ -1513,7 +1513,7 @@
 <p><strong>Three-valued logic 三值逻辑:</strong></p>
 </li>
 </ul>
-<p><img alt="image-20260310144444792" src="../figures/chap2/image-20260310144444792.png" width="50%" /></p>
+<p><img alt="Three-valued logic truth rules for OR, AND, and NOT" src="../assets/chap.2/three_valued_logic.png" width="50%" /></p>
 <blockquote>
 <p>在 SQL 中, 配有新语法 <strong>"<span class="arithmatex">\(P\)</span> is unknown"</strong>, 若 P 的真值是 unknown, 则返回 true</p>
 </blockquote>
@@ -1537,7 +1537,7 @@
 <p><strong>例子:</strong></p>
 </li>
 </ul>
-<p><img alt="image-20260310152226229" src="../figures/chap2/image-20260310152226229.png" width="50%" /></p>
+<p><img alt="Generalized projection example computing monthly salary" src="../assets/chap.2/gen_projection.png" width="50%" /></p>
 <h4 id="aggregate-functions-and-operations">Aggregate Functions and Operations(聚集函数和运算)</h4>
 <ul>
 <li>
@@ -1572,14 +1572,14 @@
 <p>结果说明</p>
 <ul>
 <li>默认情况, 聚集运算的结果得到的新列是没有属性名的(因为是新值), 所以需要用重命名来解决, 为了方便, 可以直接把重命名写在聚集运算里</li>
-<li>比方说: <img alt="image-20260310154218033" src="../figures/chap2/image-20260310154218033.png" width="50%" /></li>
+<li>比方说: <img alt="Aggregate operation with inline column renaming syntax" src="../assets/chap.2/agg_rename.png" width="50%" /></li>
 </ul>
 </li>
 <li>
 <p><strong>例子(实际用了重命名):</strong></p>
 </li>
 </ul>
-<p><img alt="image-20260310153453906" src="../figures/chap2/image-20260310153453906.png" width="67%" /></p>
+<p><img alt="Aggregate operation example computing average salary per department" src="../assets/chap.2/agg_avg_salary.png" width="67%" /></p>
 <h3 id="modification-of-the-database">Modification of the Database</h3>
 <blockquote>
 <p>数据库内容修改一共分三类操作: 删除, 插入和更新; 所有操作都可以由赋值操作(<span class="arithmatex">\(\leftarrow\)</span>)来完成</p>
@@ -1603,7 +1603,7 @@
 <p><strong>例子:</strong></p>
 </li>
 </ul>
-<p><img alt="image-20260310155813765" src="../figures/chap2/image-20260310155813765.png" width="67%" /></p>
+<p><img alt="Deletion examples in relational algebra" src="../assets/chap.2/ra_delete.png" width="67%" /></p>
 <h4 id="insertion">Insertion</h4>
 <ul>
 <li>
@@ -1622,7 +1622,7 @@
 <p><strong>例子:</strong></p>
 </li>
 </ul>
-<p><img alt="image-20260310161225099" src="../figures/chap2/image-20260310161225099.png" width="67%" /></p>
+<p><img alt="Insertion example in relational algebra" src="../assets/chap.2/ra_insert.png" width="67%" /></p>
 <h4 id="updating">Updating</h4>
 <ul>
 <li>
@@ -1644,7 +1644,7 @@
 <p><strong>例子:</strong></p>
 </li>
 </ul>
-<p><img alt="image-20260310161315875" src="../figures/chap2/image-20260310161315875.png" width="67%" /></p>
+<p><img alt="Updating examples in relational algebra using generalized projection" src="../assets/chap.2/ra_update.png" width="67%" /></p>
 <h3 id="multiset-relational-algebra">Multiset Relational Algebra</h3>
 <blockquote>
 <p>传统关系代数中的任何运算都会将结果中的重复元组删除, 但为了适配 SQL 语义(SQL 本身默认是基于多重集合的), 扩展出了多级关系代数</p>
@@ -1652,7 +1652,7 @@
 <ul>
 <li><strong>多集的表示方法</strong></li>
 </ul>
-<p><img alt="image-20260310163212837" src="../figures/chap2/image-20260310163212837.png" width="67%" /></p>
+<p><img alt="Equivalent representations of a multiset using tuple multiplicity lambda(X)" src="../assets/chap.2/multiset_lambda.png" width="67%" /></p>
 <blockquote>
 <p>记录每个元组的计数 <span class="arithmatex">\(λ(X)\)</span> (lambda 函数, 计数函数, 没列出的元组计数默认为 0)</p>
 </blockquote>
@@ -1697,7 +1697,7 @@
 <ul>
 <li>
 <p>例子:</p>
-<p><img alt="image-20260310165059024" src="../figures/chap2/image-20260310165059024.png" /></p>
+<p><img alt="SQL select-from-where query equivalent in multiset relational algebra" src="../assets/chap.2/sql_select_ra.png" /></p>
 </li>
 <li>
 <p>转换逻辑</p>
@@ -1714,7 +1714,7 @@
 <ul>
 <li>
 <p>例子:</p>
-<p><img alt="image-20260310165357795" src="../figures/chap2/image-20260310165357795.png" width="67%" /></p>
+<p><img alt="SQL group-by query equivalent in multiset relational algebra" src="../assets/chap.2/sql_groupby_ra.png" width="67%" /></p>
 </li>
 <li>
 <p>转换逻辑</p>
@@ -1729,7 +1729,7 @@
 <p>等价 Query</p>
 </li>
 </ul>
-<p><img alt="image-20260310165604548" src="../figures/chap2/image-20260310165604548.png" width="67%" /></p>
+<p><img alt="Three equivalent relational algebra queries for the same task" src="../assets/chap.2/equiv_ra_queries.png" width="67%" /></p>
 
 
 

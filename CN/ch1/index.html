@@ -1213,12 +1213,12 @@
 <p>两根绝缘铜线互相缠绕为一对。</p>
 <p>电话线：1对双绞线。</p>
 <p>网线：4对双绞线。</p>
-<p><img src="./assets/image-20260923162117375.png" alt="image-20260923162117375" style="zoom: 67%;" /></p>
+<p><img src="./assets/ch1/twisted_pair_rj45.png" alt="4对双绞线网线与RJ45水晶头接口" style="zoom: 67%;" /></p>
 </li>
 <li>
 <p>同轴电缆：</p>
 <p>两根同心铜导线，双向传输。</p>
-<p><img src="./assets/image-20260923162142141.png" alt="image-20260923162142141" style="zoom: 67%;" /></p>
+<p><img src="./assets/ch1/coaxial_cable.png" alt="同轴电缆内部结构示意图" style="zoom: 67%;" /></p>
 </li>
 <li>
 <p>无线电：</p>
@@ -1291,7 +1291,7 @@
 </li>
 <li>
 <p>TDM：时分多路复用。时间被切成小时段，每个小时段分给一个用户，比如第1ms分给用户1，第2ms分给用户2 ...</p>
-<p><img src="./assets/image-20261011150129561.png" alt="image-20261011150129561" style="zoom: 50%;" /></p>
+<p><img src="./assets/ch1/fdm_vs_tdm.png" alt="FDM频分复用与TDM时分复用对比图" style="zoom: 50%;" /></p>
 </li>
 </ol>
 </li>
@@ -1359,7 +1359,7 @@
 <li>接口 (Interface)：相邻两层之间的边界，定义了下层向上层提供哪些具体服务原语。对应到图中垂直方向的尖头</li>
 <li>网络体系结构：层和协议的集合称为网络体系结构，具体系统使用的一组协议实现称为协议栈。</li>
 </ul>
-<p><img src="./assets/image-20261011154340276.png" alt="image-20261011154340276" style="zoom: 50%;" /></p>
+<p><img src="./assets/ch1/protocol_layers.png" alt="五层网络体系结构与对等实体接口示意图" style="zoom: 50%;" /></p>
 </li>
 <li>
 <p>数据的封装与解封装：</p>
@@ -1372,7 +1372,7 @@
 <li><strong>数据链路层(data link layer)</strong>：套第二层：比如：下一跳的MAC物理网卡地址；</li>
 <li><strong>物理层(physical layer)</strong>：将上面的整串完整包裹，转换成物理介质上的二进制光/电信号，并发射出去</li>
 </ol>
-<p><img src="./assets/image-20261011155053161.png" alt="image-20261011155053161" style="zoom:50%;" /></p>
+<p><img src="./assets/ch1/encapsulation.png" alt="数据在五层协议栈中的封装与解封装过程" style="zoom:50%;" /></p>
 <p>接收端进行层层解封装，最终还原出原始数据；</p>
 <blockquote>
 <p><strong><span style="color:#FF0000;">协议数据单元 PDU (Protocol Data Unit)</span></strong>：不同层对应的数据传输单元，即某一层协议工作时认同和处理的标准数据包裹</p>
@@ -2143,7 +2143,7 @@
 <li>
 <p>DHCP</p>
 <p>DHCP, dynamic host configuration protocol，动态主机配置协议</p>
-<p><img alt="image-20261012215143832" src="../assets/image-20261012215143832.png" /></p>
+<p><img alt="DHCP四步交互过程（DORA）时序图" src="../assets/ch1/dhcp_dora.png" /></p>
 </li>
 <li>
 <p>ICMP </p>

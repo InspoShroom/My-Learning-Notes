@@ -602,12 +602,12 @@ y =\pm\sqrt{R^2-x^2}
 <p>当然，圆的表示不仅有标准方程，一个比较特殊的是极坐标参数方程。虽然利用极坐标方程可以消除开方运算，用角度来做步进，并借助一些三角公式来进行递推，但仍然免不了浮点数的运算，并且对于角度步长的把控要求较高。如果有读者感兴趣，可以自行了解。</p>
 <p>所以接下来，我们需要进行方案优化，解决上面的两个问题。</p>
 <p>关于第二个问题，如果我们采用和画直线一样的处理方式，无非是很麻烦的，因为整个圆表面切线的斜率是不断变化的。我们可以很好地利用圆的对称性，将其分为八等分。这样一来，我们只需要画出其中一个卦限的点，其他卦限的点我们都可以利用坐标对称快速完成。</p>
-<p><img src="./assets/blog2_circle/circle_eight_symmetry.png" width="50%" /></p>
+<p><img src="./assets/CGblog2_drawingCircle/circle_symmetry.png" width="50%" alt="圆的八分对称性示意图" /></p>
 <p>而且在第二卦限内，我们还不用愁纵坐标变化过快的问题，切线的斜率绝对值在 [0,1] 之间。如此，我们把 <strong>第二个缺陷解决了</strong>。</p>
 <p>第一个问题我们通过学习 Bresenham 的画圆算法来解决。</p>
 <h2 id="bresenham">Bresenham 画圆算法</h2>
 <p>我们只分析第二卦限的情况，其他卦限的点均可以通过对称当前卦限画的点获得。</p>
-<p><img src="./assets/blog2_circle/bresenham_circle_octant.png" width="70%" /></p>
+<p><img src="./assets/CGblog2_drawingCircle/bresenham_octant.png" width="70%" alt="第二卦限圆弧及中点候选像素位置示意图" /></p>
 <p>（上面这个图用作参考，便于理解理论推导）</p>
 <p>算法从点 <span class="arithmatex">\((0,R)\)</span> 出发，沿顺时针方向进行绘制。假设我们现在确定了像素点 <span class="arithmatex">\((x_k,y_k)\)</span>，对于下一个像素点，我们有两个选择：</p>
 <ol>

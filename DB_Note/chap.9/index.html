@@ -966,7 +966,7 @@
 <p><strong>存储方式:</strong> 将第 i 条 记录存储在从字节 n*(i-1) 开始的位置, 其中 n 是每条记录的大小. 记录访问很简单, 但是记录可能会跨越块边界, 所以常修改为不允许记录跨越块边界.</p>
 </li>
 </ul>
-<p><img alt="image-20260522205806673" src="../figures/chap9/image-20260522205806673.png" width="50%" /></p>
+<p><img alt="Sequential layout of fixed-length records" src="../assets/chap.9/fixed_records.png" width="50%" /></p>
 <blockquote>
 <p>硬盘是由很多个 block 整齐排列得到的. 而每个 block 的大小是固定的. 举个例子, 一个 512B 的 block, 存了 5 条 100B 的 record , 还剩 12B, 这不够存第 6 条 record 了, 所以就舍弃这部分空间, 从下一个 block 开始再存储.</p>
 </blockquote>
@@ -978,18 +978,18 @@
 <p>方案一: 将记录 i+1,..., n 移动到 i,..., n-1 的位置, 即: 整体前移</p>
 <p>​    优点: 空间紧凑</p>
 <p>​    缺点: 如果文件很大, 删除一条记录会导致后面大量记录的物理移动, 性能开销很大</p>
-<p><img alt="image-20260522205739645" src="../figures/chap9/image-20260522205739645.png" width="50%" /></p>
+<p><img alt="Record deletion by shifting subsequent records up" src="../assets/chap.9/del_shift_up.png" width="50%" /></p>
 </li>
 <li>
 <p>方案二: 将最后一条记录 n 移动到被删除的 i 位置</p>
 <p>​    优点: 速度更快, 只需要移动一条记录</p>
 <p>​    缺点: 破坏了记录在物理存储上的原始顺序</p>
-<p><img alt="image-20260522205820389" src="../figures/chap9/image-20260522205820389.png" width="50%" /></p>
+<p><img alt="Record deletion by moving the last record into the freed slot" src="../assets/chap.9/del_move_last.png" width="50%" /></p>
 </li>
 <li>
 <p>方案三: 不移动记录, 而是将所有空闲空间链接在一个 <strong>空闲列表(free list)</strong> 上</p>
 <p>​    <strong>最常用的方法</strong>. 删除记录后, 该位置被标记为'空闲', 并加入链表. 下次插入新数据时, 直接复用这些链表中的位置, 不需要移动任何现有的数据. </p>
-<p><img alt="image-20260522205829316" src="../figures/chap9/image-20260522205829316.png" width="50%" /></p>
+<p><img alt="Free list linking deleted record slots from header" src="../assets/chap.9/del_free_list.png" width="50%" /></p>
 <blockquote>
 <p><strong>空闲列表(free list)</strong></p>
 <ol>
@@ -997,7 +997,7 @@
 <li>使用这第一个记录的空间来存储第二个被删除记录的地址, 以此类推</li>
 <li>可以将这些存储的地址视为'指针', 因为他们都指向一个记录的位置. 如果用更节省空间的表示方法, 复用空闲记录的正常属性字段来存储指针</li>
 </ol>
-<p><img alt="image-20260522212828886" src="../figures/chap9/image-20260522212828886.png" width="50%" /></p>
+<p><img alt="Free list pointers stored inside deleted record slots" src="../assets/chap.9/free_list_ptrs.png" width="50%" /></p>
 </blockquote>
 </li>
 </ul>
@@ -1031,11 +1031,11 @@
 <p><code>0000</code> 就是空值位图, 因为这个记录中只存储了 4 个属性: salary, ID, name, dept_name. 所以 1 个 Byte 的空值位图只需用到前 4 位, 后面 4 位就闲置了, 设为 0. 每个 bit 对应了一个属性, 如果此时改为 1000, 就表示 salary 为 NULL</p>
 </li>
 </ul>
-<p><img alt="image-20260522210431296" src="../figures/chap9/image-20260522210431296.png" width="67%" /></p>
+<p><img alt="Variable-length record representation with null bitmap and offsets" src="../assets/chap.9/var_record.png" width="67%" /></p>
 <ul>
 <li><strong>分槽页结构</strong></li>
 </ul>
-<p><img alt="image-20260522220242336" src="../figures/chap9/image-20260522220242336.png" width="50%" /></p>
+<p><img alt="Slotted page block structure with header and records" src="../assets/chap.9/slotted_page.png" width="50%" /></p>
 <p>如图所示, 这个长方形块就代表了磁盘上的一个 block 或者 page. 它的布局是两头往中间长的.</p>
 <ul>
 <li>
@@ -1142,7 +1142,7 @@
 <p>搜索键(search-key): 文件中用来决定记录的物理存储顺序或者逻辑排列顺序的一个或一组属性. 比如说: 数按照 ID 进行数据排列, 那么 ID 就是一个搜索键.</p>
 </blockquote>
 <p>​    下表展示了 ID 从小到大排列, 并用指针相连:</p>
-<p><img alt="image-20260522222406936" src="../figures/chap9/image-20260522222406936.png" width="50%" /></p>
+<p><img alt="Sequential file organization linked by ID order" src="../assets/chap.9/seq_file.png" width="50%" /></p>
 <p><strong>双重有序:</strong></p>
 <ol>
 <li>物理有序: 文件创建初期, 记录在磁盘块上是紧挨着按顺序排放的</li>
@@ -1164,7 +1164,7 @@
 <li>
 <p>重连指针, 让它们在逻辑上保持正确的位置</p>
 <p>以下是图示: </p>
-<p><img alt="image-20260523142419923" src="../figures/chap9/image-20260523142419923.png" width="50%" /></p>
+<p><img alt="Sequential file with an overflow block record linked into order" src="../assets/chap.9/seq_overflow.png" width="50%" /></p>
 </li>
 </ol>
 <p><strong>定期重组:</strong> 当插入变多之后, 磁头在读取时一下到文件头读一下到文件尾读, 这种跳跃会导致查询效率下降. 所以一段时间后数据库会扫描整个文件, 按照逻辑顺序重新排布所有记录, 剔除已删除的空位, 把溢出块的数据搬回主区域, 恢复物理上的有序. </p>
@@ -1172,7 +1172,7 @@
 <li><strong>多表聚集文件组织</strong></li>
 </ul>
 <p>​    传统的数据库存储, 不同的表通常存储在不同的物理文件中. 多表聚集则允许将多个不同表的记录混合存储在同一个物理文件, 甚至同一个磁盘块中. 它的核心思想就是将逻辑上经常一起使用的相关数据, 在物理上也存放在一起. </p>
-<p><img alt="image-20260523143732474" src="../figures/chap9/image-20260523143732474.png" width="67%" /></p>
+<p><img alt="Multitable clustering of department and instructor records" src="../assets/chap.9/multitable_cluster.png" width="67%" /></p>
 <p>​    聚集后的物理存储顺序: 首先存入 Comp.Sci 的系记录, 紧接着连续存入所有属于 Comp.Sci. 的教师记录, 然后存入 Physics 的系记录, 然后存属于 Physics 的教师记录.</p>
 <ul>
 <li>优点: <ol>
@@ -1225,7 +1225,7 @@
 </li>
 </ul>
 <p>展示了元数据时如何以 <code>表</code> 的形式存在的. 数据库用表来存储表的信息.</p>
-<p><img alt="image-20260523151029768" src="../figures/chap9/image-20260523151029768.png" width="50%" /></p>
+<p><img alt="Relational schema of data dictionary metadata tables" src="../assets/chap.9/data_dict_schema.png" width="50%" /></p>
 <ul>
 <li>
 <p><strong>存储访问</strong></p>
@@ -1303,7 +1303,7 @@
 </li>
 </ul>
 <p>也称为 <strong>列式表示(columnar representation)</strong>, 分别存储关系的每个属性. 图示: 展示了 ID, 姓名, 系别, 工资分别被存放在四个独立的列块中</p>
-<p><img alt="image-20260523153847743" src="../figures/chap9/image-20260523153847743.png" width="50%" /></p>
+<p><img alt="Columnar storage separating each attribute into independent blocks" src="../assets/chap.9/column_storage.png" width="50%" /></p>
 <ul>
 <li>
 <p>**优点: **</p>
@@ -1337,7 +1337,7 @@
 <p><strong>列式文件表示</strong></p>
 <p>**ORC 和 Parquet: ** 文件内部采用列式存储的文件格式.  在 Apache Hadoop 等大数据应用中非常流行. </p>
 <p>图中展示了 <strong>ORC 文件格式</strong>: </p>
-<p><img alt="image-20260523154039627" src="../figures/chap9/image-20260523154039627.png" width="50%" /></p>
+<p><img alt="ORC columnar file format layout with stripes and column data" src="../assets/chap.9/orc_format.png" width="50%" /></p>
 <ol>
 <li>
 <p>Stripe 1, Stripe 2 ... Stripe n(条带). 每个条带包含: 索引数据, 行数据(分列存储), 条带页脚. 每个条带大小: 250 MB. </p>
@@ -1361,7 +1361,7 @@
 <p>图示展示了 <strong>Indirection Table(间接表)</strong> 指向不同列的数据. </p>
 </li>
 </ul>
-<p><img alt="image-20260523153246970" src="../figures/chap9/image-20260523153246970.png" width="50%" /></p>
+<p><img alt="Indirection table mapping entries to columnar data blocks" src="../assets/chap.9/indirection_table.png" width="50%" /></p>
 
 
 

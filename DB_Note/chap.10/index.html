@@ -1355,7 +1355,7 @@
 <ul>
 <li>
 <p>特点: 辅助索引通常是 <strong>稠密索引</strong>(每一条记录都要在索引里有一个条目), 因为它无法利用物理排序的规律来快速定位.</p>
-<p><img alt="image-20260525135039128" class="center" src="../figures/chap10/image-20260525135039128.png" width="70%" /></p>
+<p><img alt="Clustering vs nonclustering index structure" class="center" src="../assets/chap.10/cluster_index.png" width="70%" /></p>
 </li>
 </ul>
 </li>
@@ -1366,12 +1366,12 @@
 </li>
 <li>
 <p><strong>稠密索引文件(Dense Index Files): 对于文件中的每一个搜索码值, 索引中都有一个对应的索引项.</strong></p>
-<p><img alt="image-20260525140312132" class="center" src="../figures/chap10/image-20260525140312132.png" width="60%" /></p>
+<p><img alt="Dense index on ID attribute" class="center" src="../assets/chap.10/dense_id.png" width="60%" /></p>
 <p><strong>特殊情况:</strong> 当文件按照 dept_name 排序存储时, 针对 dept_name 建立的稠密索引, 其中的索引项指向该系名在 <strong>数据文件中出现的第一条记录</strong>. </p>
 <blockquote>
 <p>图中强调: 这里的 ID 是 Primary Key; dept_name 是 Primary index</p>
 </blockquote>
-<p><img alt="image-20260525140352723" class="center" src="../figures/chap10/image-20260525140352723.png" width="60%" /></p>
+<p><img alt="Dense index on dept_name pointing to first record" class="center" src="../assets/chap.10/dense_dept.png" width="60%" /></p>
 </li>
 <li>
 <p><strong>稠密索引文件(Sparse Index Files): 只为部分搜索码值建立索引项</strong></p>
@@ -1384,7 +1384,7 @@
 
 - 对于非聚集索引: 在稠密索引之上再建一层稀疏索引, 形成 **多级索引 (Multilevel Index)**.
 </code></pre></div>
-<p><img alt="image-20260525140716723" class="center" src="../figures/chap10/image-20260525140716723.png" width="33%" /></p>
+<p><img alt="Sparse index on ID attribute" class="center" src="../assets/chap.10/sparse_id.png" width="33%" /></p>
 </li>
 <li>
 <p><strong>多级索引(Multilevel Index)</strong></p>
@@ -1400,11 +1400,11 @@
 <p><strong>更新成本:</strong> 当原始数据文件发生插入或删除时, 所有层级的索引都必须同步更新. </p>
 <p><strong>结构图示:</strong> </p>
 <p>​    其中, 右侧是数据块, 中间是内层索引, 它指向了数据块; 左侧是外层索引, 它是稀疏的, 指向内层索引的块.</p>
-<p>​    <img alt="image-20260525142716649" class="center" src="../figures/chap10/image-20260525142716649.png" width="50%" /></p>
+<p>​    <img alt="Two-level multilevel index structure" class="center" src="../assets/chap.10/multilevel_index.png" width="50%" /></p>
 <ul>
 <li><strong>辅助索引示例</strong></li>
 </ul>
-<p><img alt="image-20260525143031608" class="center" src="../figures/chap10/image-20260525143031608.png" width="33%" /></p>
+<p><img alt="Secondary index on salary with pointer buckets" class="center" src="../assets/chap.10/secondary_index.png" width="33%" /></p>
 <p>​    观察图片可以看到, 这里索引的工资是按照顺序排列的, 但是它们指向的实际数据记录在物理位置上是乱序的. </p>
 <ul>
 <li><strong>桶(Bucket):</strong> 索引项并没有直接指向记录, 而是指向了一个包含多个指针的桶, 这些指针指向具有相同搜索码值的实际记录.</li>
@@ -1436,7 +1436,7 @@
 <p><span class="arithmatex">\(B^+\)</span>​树示例</p>
 <p>如图所示, 它的层级结构可以大致分为三层: 根节点, 中间节点和叶节点. </p>
 <p>查找逻辑: 通过节点中的搜索码进行导航, 例如查找 Gold, 从根节点开始查看, 比 Mozart 小, 走左边, 在中间节点找到 Gold, 再定位到子节点, 最终指向数据表记录.</p>
-<p><img alt="image-20260525145316447" class="center" src="../figures/chap10/image-20260525145316447-1779691996901-1.png" width="50%" /></p>
+<p><img alt="B+ tree index example on instructor name" class="center" src="../assets/chap.10/bptree_struct.png" width="50%" /></p>
 </li>
 <li>
 <p><strong><span class="arithmatex">\(B^+\)</span>树的性质</strong></p>
@@ -1461,8 +1461,8 @@
 </li>
 <li>
 <p><strong><span class="arithmatex">\(B^+\)</span>树的等值查找和范围查找</strong></p>
-<p><img alt="image-20260525152421770" class="center" src="../figures/chap10/image-20260525152421770.png" width="33%" /></p>
-<p><img alt="image-20260525152435328" class="center" src="../figures/chap10/image-20260525152435328.png" width="33%" /></p>
+<p><img alt="B+ tree exact search example for K=30" class="center" src="../assets/chap.10/bptree_exact.png" width="33%" /></p>
+<p><img alt="B+ tree range search example for K in 30 to 85" class="center" src="../assets/chap.10/bptree_range.png" width="33%" /></p>
 <p>​    对于范围查找, 当找到左侧值之后, 不需要回到上层节点, 而是利用叶节点之间的顺序指针来进行遍历.</p>
 <ul>
 <li>函数定义: findRange(lb, ub), 其中 lb是下界, ub 是上界. </li>

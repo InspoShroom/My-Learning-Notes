@@ -1025,7 +1025,7 @@
 
 <h2 id="_1">规范化</h2>
 <h3 id="_2">良好关系设计的特征</h3>
-<p><img alt="image-20260519151427156" src="../figures/chap7/image-20260519151427156.png" width="33%" /></p>
+<p><img alt="Combined instructor and department table with redundant attributes" src="../assets/chap.7/combined_table.png" width="33%" /></p>
 <ul>
 <li>
 <p><strong>问题:</strong> 如果将两个表合并为一个表, 比如将 instuctor 和 depertment 合并, 那么它会存在信息重复的问题; 如果新添加一个部门, 它暂时还没有老师, 那么还需要使用 null 值来填充. </p>
@@ -1043,7 +1043,7 @@
 <blockquote>
 <p>当然, 并非所有的分解都是好的, 如果分解后进行 <strong>自然连接</strong> 但是无法重建原始的关系 <strong>(元组变多或者变少)</strong>, 那么就是一种 <strong>有损分解(Lossy decomposition)</strong> , 下图为示例: </p>
 </blockquote>
-<p><img alt="image-20260519151625796" src="../figures/chap7/image-20260519151625796.png" width="33%" /></p>
+<p><img alt="Lossy decomposition of employee table producing spurious tuples" src="../assets/chap.7/lossy_decomp.png" width="33%" /></p>
 <ul>
 <li>
 <p><strong>形式化定义:</strong> </p>
@@ -1061,7 +1061,7 @@
 </li>
 </ul>
 <p>一般如果 <span class="arithmatex">\(R_1\)</span> 和 <span class="arithmatex">\(R_2\)</span>​的公共属性是其中一个表的 Key, 那么一般情况下这个分解就是无损的. 下图是一个好的分解的例子: </p>
-<p><img alt="image-20260519152532492" src="../figures/chap7/image-20260519152532492.png" width="25%" /></p>
+<p><img alt="Lossless join decomposition example on relation r(A, B, C)" src="../assets/chap.7/lossless_decomp.png" width="25%" /></p>
 <h3 id="1nf">1NF</h3>
 <ul>
 <li>
@@ -1275,7 +1275,7 @@
 <p><strong>3NF 的冗余</strong></p>
 </li>
 </ul>
-<p><img alt="image-20260520102626069" src="../figures/chap7/image-20260520102626069.png" width="50%" /></p>
+<p><img alt="3NF schema and instance table showing redundancy" src="../assets/chap.7/3nf_redundancy.png" width="50%" /></p>
 <ul>
 <li>
 <p><strong>BCNF 与 3NF 比较</strong></p>
@@ -1316,7 +1316,7 @@
 </ul>
 <blockquote>
 <p>示例:</p>
-<p><img alt="image-20260520123135901" src="../figures/chap7/image-20260520123135901.png" width="67%" /></p>
+<p><img alt="Step-by-step attribute closure computation example for (AG)+" src="../assets/chap.7/attr_closure.png" width="67%" /></p>
 </blockquote>
 <ul>
 <li>
@@ -1377,7 +1377,7 @@
 <ul>
 <li>
 <p><strong>无关属性的正式定义:</strong> 如果在不改变 <span class="arithmatex">\(F^+\)</span> 的情况下可以删除 <span class="arithmatex">\(F\)</span>​ 中某个函数依赖的一个属性, 那么该属性是 <strong>无关的(extraneous)</strong></p>
-<p><img alt="image-20260520141024316" src="../figures/chap7/image-20260520141024316.png" width="50%" /></p>
+<p><img alt="Formal definition of extraneous attributes on LHS and RHS" src="../assets/chap.7/extraneous_attr.png" width="50%" /></p>
 <blockquote>
 <p><strong>例题:</strong> 令 <span class="arithmatex">\(F=\lbrace AB \rightarrow CD, A \rightarrow E, E \rightarrow C \rbrace\)</span> , 检查 C 是否在 <span class="arithmatex">\(AB \rightarrow CD\)</span> 中无关?</p>
 <p><strong>答:</strong> 假设无关, 那么对于 <span class="arithmatex">\(F=\lbrace AB \rightarrow D, A \rightarrow E, E \rightarrow C \rbrace\)</span> , 可以推得 <span class="arithmatex">\(A \rightarrow C\)</span>​ , 所以它是无关的.</p>
@@ -1394,7 +1394,7 @@
 <li>循环执行以上步骤, 直到 <span class="arithmatex">\(F_c\)</span>​ 不再发生变化</li>
 </ol>
 <p>一个例子:</p>
-<p>​    <img alt="image-20260520143551200" src="../figures/chap7/image-20260520143551200.png" width="67%" /></p>
+<p>​    <img alt="Worked example of computing a canonical cover" src="../assets/chap.7/canonical_cover.png" width="67%" /></p>
 <h3 id="_6">依赖保持</h3>
 <ul>
 <li><strong>依赖保持的数学定义:</strong> 令 <span class="arithmatex">\(F_i\)</span> 为 <span class="arithmatex">\(F^+\)</span> 中仅包含 <span class="arithmatex">\(R_i\)</span> 属性的依赖集. 如果满足 <span class="arithmatex">\((F_1∪F_2∪...∪F_n)^+=F^+\)</span>​ , 则该分解是依赖保持的. </li>
@@ -1416,7 +1416,7 @@
 <p>​    有时候一个表即使复合 BCNF 它也很可能烂的一塌糊涂. 当两个独立的一对多关系强行塞到一起后, 就会导致冗余, 这种情况 BCNF 无法处理, 需要引入 MVD</p>
 <ul>
 <li><strong>多值依赖(Multivalued Dependencies / MVDs)</strong></li>
-<li>定义: <img alt="image-20260520153921077" src="../figures/chap7/image-20260520153921077.png" width="80%" /></li>
+<li>定义: <img alt="Formal definition and explanation of multivalued dependency" src="../assets/chap.7/mvd_def.png" width="80%" /></li>
 </ul>
 <h3 id="4nf">4NF</h3>
 <ul>

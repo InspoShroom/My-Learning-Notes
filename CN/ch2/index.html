@@ -557,9 +557,9 @@
 <li>低频波平缓，勾出周期轮廓和波浪圆弧；高频波剧烈密集，用于抵消多余的平滑圆弧，将直角边修垂直；</li>
 </ol>
 <p><div align="center">
-    <img src="./assets/fourier_harmonics_synthesis.jpg" alt="不同谐波叠加逼近方波" style="zoom: 50%;" />
+    <img src="./assets/ch2/fourier_synthesis.jpg" alt="不同谐波叠加逼近方波" style="zoom: 50%;" />
 </div></p>
-<p><img src="./assets/image-20261016140146675.png" alt="image-20261016140146675" style="zoom:50%;" /></p>
+<p><img src="./assets/ch2/sine_superposition.png" alt="正弦波叠加逼近方波的谐波项说明" style="zoom:50%;" /></p>
 </li>
 <li>
 <p>内容：傅立叶分析的数学表达与物理参数</p>
@@ -598,7 +598,7 @@ b_n = \frac{2}{T} \int_{0}^{T} g(t) \cos(2\pi n f t) \, dt
 </li>
 </ul>
 <div align="center">
-    <img src="./assets/fourier_harmonics_comparison.png" alt="二进制信号01100010经有限谐波重建的效果对比" style="zoom: 50%;" />
+    <img src="./assets/ch2/fourier_binary.png" alt="二进制信号01100010经有限谐波重建的效果对比" style="zoom: 50%;" />
 </div>
 
 <blockquote>
@@ -732,7 +732,7 @@ C_{\text{real}} = \min\left(2W \log_2 M, \, W \log_2\left(1 + \frac{S}{N}\right)
 <ul>
 <li>
 <p>数字通信和模拟通信</p>
-<p><img src="./assets/image-20261016211259419.png" alt="image-20261016211259419" style="zoom:50%;" /></p>
+<p><img src="./assets/ch2/analog_vs_digital.png" alt="模拟通信与数字通信及对应信号波形对比" style="zoom:50%;" /></p>
 </li>
 <li>
 <p>传输时空顺序</p>
@@ -878,7 +878,7 @@ C_{\text{real}} = \min\left(2W \log_2 M, \, W \log_2\left(1 + \frac{S}{N}\right)
 <li>解决了曼彻斯特编码的问题</li>
 </ol>
 <p>对于初始变化，差分曼彻斯特有两种情况。周期开头无跳变就是指顺延上个电平，不进行变化。</p>
-<p><img src="./assets/image-20261017183632195.png" alt="image-20261017183632195" style="zoom:50%;" /></p>
+<p><img src="./assets/ch2/line_coding.png" alt="NRZ、曼彻斯特、差分曼彻斯特及逢1/逢0变化NRZ编码波形对比" style="zoom:50%;" /></p>
 </li>
 </ul>
 <p>快速以太网的 4B/5B 高效编码</p>
@@ -949,7 +949,7 @@ s(t) = A \sin(\omega t + \varphi)
 </li>
 </ul>
 <div align="center">
-    <img src="./assets/digital_modulation_constellation.png" alt="常见多进制数字调制方式与星座图" style="zoom: 50%;" />
+    <img src="./assets/ch2/constellation.png" alt="常见多进制数字调制方式与星座图" style="zoom: 50%;" />
 </div>
 
 <h4 id="_8">通信系统性能度量指标</h4>
@@ -1092,7 +1092,7 @@ P_e = \frac{n_e}{n}
 <p>外包一层绝缘材料；</p>
 <p>绝缘材料外有一层网状编织的导电屏蔽层，即外导体；</p>
 <p>以及最外层的塑料保护外套。</p>
-<p><img src="./assets/image-20261016152612377.png" alt="image-20261016152612377" style="zoom: 33%;" /></p>
+<p><img src="./assets/ch2/coax_layers.png" alt="同轴电缆四层结构剖面图" style="zoom: 33%;" /></p>
 </li>
 <li>
 <p>分类：</p>
@@ -1113,7 +1113,7 @@ P_e = \frac{n_e}{n}
 <li>
 <p>原理</p>
 <p><strong>全反射（Total Internal Reflection）</strong>。高折射率内芯，低折射率包层，当入射角大于临界角发生全反射。</p>
-<p><img src="./assets/image-20261016152821997.png" alt="image-20261016152821997" style="zoom: 33%;" /></p>
+<p><img src="./assets/ch2/fiber_reflection.png" alt="光纤结构与全反射光传输原理图" style="zoom: 33%;" /></p>
 </li>
 <li>
 <p>三种实用光纤</p>
@@ -1248,7 +1248,7 @@ P_e = \frac{n_e}{n}
 <li><strong>相邻子频带之间有防护频带</strong>，避免干扰；所以<strong>总带宽为有效频带和保护频带之和</strong></li>
 <li>常见应用有传统调频、有线电视</li>
 </ol>
-<p><img src="./assets/image-20261016202249020.png" alt="image-20261016202249020" style="zoom:50%;" /></p>
+<p><img src="./assets/ch2/fdm_spectrum.png" alt="频分复用（FDM）频带分配与信道复用示意图" style="zoom:50%;" /></p>
 </li>
 <li>
 <p><strong>时分复用</strong></p>
@@ -1258,7 +1258,7 @@ P_e = \frac{n_e}{n}
 <li>用户在不同时间轮流占用信道资源</li>
 <li>局限性：适合传输速率恒定的模拟语音通信，对于计网数据通信的突发性，处理能力不太行</li>
 </ol>
-<p><img src="./assets/image-20261016202258862.png" alt="image-20261016202258862" style="zoom:50%;" /></p>
+<p><img src="./assets/ch2/tdm_frames.png" alt="时分复用（TDM）周期性帧结构示意图" style="zoom:50%;" /></p>
 </li>
 <li>
 <p><strong>统计时分复用</strong></p>
@@ -1272,7 +1272,7 @@ P_e = \frac{n_e}{n}
 </ul>
 </li>
 </ol>
-<p><img src="./assets/image-20261016202308683.png" alt="image-20261016202308683" style="zoom:50%;" /></p>
+<p><img src="./assets/ch2/tdm_waste.png" alt="传统TDM因用户空闲导致的时隙资源浪费示意图" style="zoom:50%;" /></p>
 </li>
 <li>
 <p><strong>波分复用</strong></p>
@@ -1281,7 +1281,7 @@ P_e = \frac{n_e}{n}
 <li>原理：光的FDM。利用一根光纤来同时传输多个光载波信号</li>
 <li>机制：发送端，多个不同波长的激光二极管，将多路数字信号条知道不同颜色的光载波上（不同波长）；利用合波器将多数光汇聚到一个单模光纤中传输；接收端，利用分波器将各波长光信号精准分离，送入光解调器</li>
 </ol>
-<p><img src="./assets/image-20261016202322888.png" alt="image-20261016202322888" style="zoom:50%;" /></p>
+<p><img src="./assets/ch2/stdm_dynamic.png" alt="统计时分复用（STDM）按需动态分配时隙工作原理图" style="zoom:50%;" /></p>
 </li>
 <li>
 <p><strong>码分复用</strong></p>
@@ -1321,7 +1321,7 @@ P_e = \frac{n_e}{n}
 \mathbf{S} \cdot (-\mathbf{S}) = -1
 \]</div>
 <p><div align="center">
-    <img src="./assets/cdma_encoding_decoding.png" alt="CDMA码片编码叠加与内积解码工作流程图" style="zoom: 50%;" />
+    <img src="./assets/ch2/cdma_codec.png" alt="CDMA码片编码叠加与内积解码工作流程图" style="zoom: 50%;" />
 </div></p>
 </li>
 </ul>

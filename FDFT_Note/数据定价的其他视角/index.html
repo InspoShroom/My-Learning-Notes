@@ -676,7 +676,7 @@
 </ul>
 <p>所谓熵，就是混乱度，或者说不确定性。当不确定性增大，熵值就增大，反之同理。</p>
 <p>其定义如下：</p>
-<p><img alt="熵" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E7%86%B5.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="熵" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E7%86%B5.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 <blockquote>
 <p><span class="arithmatex">\(\mathbb P\)</span>相较于<span class="arithmatex">\(P\)</span>来说是更规范的符号，因为<span class="arithmatex">\(P\)</span>有时候可能会作为其他变量名等，<span class="arithmatex">\(\mathbb P\)</span>唯一指代概率，在学术文章中也会经常见到</p>
 </blockquote>
@@ -697,7 +697,7 @@
 <li>
 <p><strong>联合熵与条件熵</strong></p>
 <p>定义如下：</p>
-<p><img alt="联合熵与条件熵" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E8%81%94%E5%90%88%E7%86%B5%E4%B8%8E%E6%9D%A1%E4%BB%B6%E7%86%B5.png" style="display: block; margin: 0 auto;" width="65%" /></p>
+<p><img alt="联合熵与条件熵" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E8%81%94%E5%90%88%E7%86%B5%E4%B8%8E%E6%9D%A1%E4%BB%B6%E7%86%B5.png" style="display: block; margin: 0 auto;" width="65%" /></p>
 <p>关于其定义，可以考虑类比二元离散型随机变量的联合概率分布：</p>
 <p><span class="arithmatex">\(P(X=x,Y=y)\)</span>，所有的组合概率和就是：<span class="arithmatex">\(\Sigma_{x \in X} \Sigma_{y \in Y} P(x,y) = 1\)</span></p>
 <p>条件熵同理，可以先考虑<span class="arithmatex">\(X\)</span>固定时：</p>
@@ -721,10 +721,10 @@
 <li>
 <p><strong>互信息</strong></p>
 <p>定义如下：</p>
-<p><img alt="互信息" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E4%BA%92%E4%BF%A1%E6%81%AF.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="互信息" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E4%BA%92%E4%BF%A1%E6%81%AF.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 <p>信息论中衡量两个随机变量之间相互依赖程度的指标，它回答了这样的一个问题：“<strong>如果我得知了X，能帮我减少多少关于Y的不确定性？</strong>”</p>
 <p>利用韦恩图可以很好地理解这个公式：</p>
-<p><img alt="韦恩" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E9%9F%A6%E6%81%A9.png" style="display: block; margin: 0 auto;" width="55%" /></p>
+<p><img alt="韦恩" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E4%BA%92%E4%BF%A1%E6%81%AF%E9%9F%A6%E6%81%A9%E5%9B%BE.png" style="display: block; margin: 0 auto;" width="55%" /></p>
 <p>所以公示的含义为：</p>
 <p><strong>互信息 = <span class="arithmatex">\(X\)</span>地总不确定性 <span class="arithmatex">\(-\)</span> 知道<span class="arithmatex">\(Y\)</span>后剩余<span class="arithmatex">\(X\)</span>的不确定性</strong></p>
 <p>也即：<span class="arithmatex">\(X\)</span>中融到/包含在<span class="arithmatex">\(Y\)</span>中的信息</p>
@@ -760,7 +760,7 @@
 <li>
 <p><strong>KL散度/相对熵</strong></p>
 <p>离散随机变量的散度公式：</p>
-<p><img alt="KL散度" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/KL%E6%95%A3%E5%BA%A6.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="KL散度" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/KL%E6%95%A3%E5%BA%A6.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 <p>两个内容：</p>
 <ol>
 <li><span class="arithmatex">\(P\)</span>：拥有的针使概率分布</li>
@@ -778,7 +778,7 @@
 <li>
 <p><strong>重要结论：数据处理不等式</strong></p>
 <p>其内容如下：</p>
-<p><img alt="数据处理不等式" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E6%95%B0%E6%8D%AE%E5%A4%84%E7%90%86%E4%B8%8D%E7%AD%89%E5%BC%8F.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="数据处理不等式" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E6%95%B0%E6%8D%AE%E5%A4%84%E7%90%86%E4%B8%8D%E7%AD%89%E5%BC%8F.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 <p><strong>马尔可夫链</strong>：表示了一个单项依赖关系，即：<span class="arithmatex">\(Z\)</span>是由<span class="arithmatex">\(Y\)</span>加工得到的，<span class="arithmatex">\(Y\)</span>又是由<span class="arithmatex">\(X\)</span>得到的。</p>
 <ul>
 <li>一旦我们知道了中间的节点<span class="arithmatex">\(Y\)</span>​，那么后续的<span class="arithmatex">\(Z\)</span>​就不会再给关于<span class="arithmatex">\(X\)</span>​的预测带来任何独属新线索了。</li>
@@ -788,24 +788,24 @@
 <p>数据处理不等式解释了一个内容：<strong>任何对数据的加工处理，都绝对不可能凭空产生新的信息，它只会让信息流失，或者最多保持不变。</strong></p>
 </blockquote>
 <p>结论证明如下：</p>
-<p><img alt="不等式证明" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E4%B8%8D%E7%AD%89%E5%BC%8F%E8%AF%81%E6%98%8E.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="不等式证明" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E6%95%B0%E6%8D%AE%E5%A4%84%E7%90%86%E8%AF%81%E6%98%8E.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 </li>
 </ul>
 <h3 id="_5">适当评分规则</h3>
 <p>引入：</p>
-<p><img alt="适当评分规则的引入" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E9%80%82%E5%BD%93%E8%AF%84%E5%88%86%E8%A7%84%E5%88%99%E7%9A%84%E5%BC%95%E5%85%A5.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="适当评分规则的引入" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E8%AF%84%E5%88%86%E8%A7%84%E5%88%99%E5%BC%95%E5%85%A5.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 <p>专家的期望奖励是用专家的信念概率去求平均值的，因为真实世界下雨的客概率在专家脑子中还是信念的概率值</p>
 <p>评分规则实际上就是一个结账的公式，并且该公式取决于专家的预测概率和最终真实结果的对比。</p>
 <p><strong>适当评分规则的定义</strong>：</p>
-<p><img alt="适当评分规则" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E9%80%82%E5%BD%93%E8%AF%84%E5%88%86%E8%A7%84%E5%88%99.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="适当评分规则" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E9%80%82%E5%BD%93%E8%AF%84%E5%88%86%E8%A7%84%E5%88%99.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 <p>即：专家汇报真话时，它的期望报酬大于等于汇报任何假话时的期望报酬。</p>
 <hr />
 <p>我们可以做出专家的各种汇报值下的奖励值/评分规则图像，即图中的各个线段：</p>
-<p><img alt="图像1" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E5%9B%BE%E5%83%8F1.png" style="display: block; margin: 0 auto;" width="60%" /></p>
+<p><img alt="不同汇报值下的评分规则奖励线段图" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E8%AF%84%E5%88%86%E5%A5%96%E5%8A%B1%E7%BA%BF%E6%AE%B5%E5%9B%BE.png" style="display: block; margin: 0 auto;" width="60%" /></p>
 <p>例如：其中的红色线段就对应了专家汇报概率为0.2</p>
 <p>要使得评分规则是适当的，就要保证信念等于汇报值时，对应的奖励应该是大于等于其他情况的。所以可以看到横轴信念<span class="arithmatex">\(q\)</span>为0.2时，紫色线段对应的奖励值在所有线段中最大，对于0.7也是同理。</p>
 <p>于是，将每个<span class="arithmatex">\(p\)</span>值对应的最大值找出来，练成一条曲线，就得到了上包络线，即诚实期望收益函数的图像<span class="arithmatex">\(G(q)\)</span>。又因为曲线<span class="arithmatex">\(G(q)\)</span>是多个线性函数取最大得到的，而线性函数是凸函数，所以<strong><span class="arithmatex">\(G(q)\)</span>在这里一定是凸函数</strong>（其他情景设定并不一定）</p>
-<p><img alt="包络线" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E5%8C%85%E7%BB%9C%E7%BA%BF.png" style="display: block; margin: 0 auto;" width="60%" /></p>
+<p><img alt="包络线" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E5%8C%85%E7%BB%9C%E7%BA%BF.png" style="display: block; margin: 0 auto;" width="60%" /></p>
 <p>现在<strong>通过图像来反推出具体的给奖公式</strong>：</p>
 <p>首先，因为曲线<span class="arithmatex">\(G(q)\)</span>在<span class="arithmatex">\(q = p\)</span>时，即说真话时，与直线刚好相交。所以对应的那个直线就是曲线在<span class="arithmatex">\(p\)</span>点处的切线。由切线方程可以得到：</p>
 <div class="arithmatex">\[y = G(p) + G'(p) \cdot (x-p)\]</div>
@@ -816,7 +816,7 @@
 <li>既然我们只能知道结果，那就将结果写成概率的形式。以预测下雨为例，如果第二天真下雨那么就是<span class="arithmatex">\(\delta_{下雨}=[1,0]\)</span>，即下雨得概率为100%，不下雨概率为0%；如果第二天晴天，那么就是<span class="arithmatex">\(\delta_{下雨}=[0,1]\)</span>。这种确定性的分布就叫做<strong>退化分布</strong></li>
 <li>将期望公式中的真实信念<span class="arithmatex">\(q\)</span>替换成确定结果<span class="arithmatex">\(\delta_x\)</span>，就得到了最终命题：</li>
 </ul>
-<p><img alt="评分规则终极命题" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E8%AF%84%E5%88%86%E8%A7%84%E5%88%99%E7%BB%88%E6%9E%81%E5%91%BD%E9%A2%98.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="评分规则终极命题" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E8%AF%84%E5%88%86%E8%A7%84%E5%88%99%E7%BB%88%E6%9E%81%E5%91%BD%E9%A2%98.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 <p>这个过程是<strong>具有普遍性</strong>的，所以以后只需要随便选一个<strong>开口向上的凸函数</strong><span class="arithmatex">\(G\)</span>，然后求导带入上面的公式就能得到一个非常好的适当评分规则！比如：</p>
 <ul>
 <li>如果你选<span class="arithmatex">\(G(p)= \Sigma{p^2_i}\)</span>(二次方函数)，代入公式算出来的就是 Brier 评分规则</li>
@@ -827,7 +827,7 @@
 <hr />
 <p>之前预测下雨的例子中，虽然我们当时不知道结果，但是第二天一定会得到一个具体的答案，也就是说<strong>结果会被验证</strong></p>
 <p>现在一个新的例子是：</p>
-<p><img alt="无验证信息" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E6%97%A0%E9%AA%8C%E8%AF%81%E4%BF%A1%E6%81%AF.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="无验证信息" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E6%97%A0%E9%AA%8C%E8%AF%81%E4%BF%A1%E6%81%AF.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 <p>虽然没有客观的标准答案，但是两个同伴的内心体验是高度关联的。假如说现在A同学吃了一顿：</p>
 <ol>
 <li>如果A同学觉得好，此时他内心进行贝叶斯更新，去猜测B的想法，认为B也觉得好的概率是： <span class="arithmatex">\(\frac {0.5}{0.5+0.24} \approx 67.6\%\)</span></li>
@@ -846,14 +846,14 @@
 <ul>
 <li>一个简单的想法</li>
 </ul>
-<p><img alt="简单想法" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E7%AE%80%E5%8D%95%E6%83%B3%E6%B3%95.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="简单想法" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E4%B8%80%E8%87%B4%E6%80%A7%E5%A5%96%E5%8A%B1%E7%9A%84%E5%B1%80%E9%99%90%E6%80%A7.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 <hr />
 <ul>
 <li><strong>同伴预测方法</strong></li>
 </ul>
 <p>适当评分规则保证了诚实最优，但是适当评分规则需要可以验证的结果</p>
 <p>所以尝试将问题转化为可以验证的形式：</p>
-<p><img alt="同伴预测" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E5%90%8C%E4%BC%B4%E9%A2%84%E6%B5%8B.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="同伴预测" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E5%90%8C%E4%BC%B4%E9%A2%84%E6%B5%8B.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 <p>总结上述奖励机制的核心思想，就是利用一方的汇报来评估另一方的汇报，因此这一方法也被非常形象地称为同伴预测（peer prediction）。这个机制非常简洁漂亮，但也有三个局限：</p>
 <ol>
 <li>它需要先验分布且是共同知识；</li>
@@ -866,7 +866,7 @@
 <h3 id="bts">贝叶斯吐真剂(BTS)</h3>
 <p>bula bula 好多啊……</p>
 <hr />
-<p><img alt="贝叶斯吐真剂" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%90%90%E7%9C%9F%E5%89%82.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="贝叶斯吐真剂" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%90%90%E7%9C%9F%E5%89%82.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 <p>整个奖励公式可以分为两个部分：</p>
 <ul>
 <li>
@@ -881,7 +881,7 @@
 </li>
 </ul>
 <p>或者可以看下面的描述：</p>
-<p><img alt="吐真剂公式细节" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E5%90%90%E7%9C%9F%E5%89%82%E5%85%AC%E5%BC%8F%E7%BB%86%E8%8A%82.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="吐真剂公式细节" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E5%90%90%E7%9C%9F%E5%89%82%E5%85%AC%E5%BC%8F%E7%BB%86%E8%8A%82.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 <h3 id="_7">众包问题</h3>
 <p>浅浅了解一下即可……</p>
 <hr />
@@ -902,7 +902,7 @@
 <ul>
 <li><strong>信息单调互信息</strong></li>
 </ul>
-<p><img alt="互信息范式形式化问题" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E4%BA%92%E4%BF%A1%E6%81%AF%E8%8C%83%E5%BC%8F%E5%BD%A2%E5%BC%8F%E5%8C%96%E9%97%AE%E9%A2%98.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="互信息范式形式化问题" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E4%BA%92%E4%BF%A1%E6%81%AF%E5%BD%A2%E5%BC%8F%E5%8C%96.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 <p>在博弈论中，这里的<span class="arithmatex">\(M\)</span>就可以代表”撒谎”。这里就是说：<strong>只要你撒谎，你的和同伴之间的有效信息量一定会下降</strong></p>
 <p>现在，平台制定了如下的统一游戏规则：</p>
 <ol>
@@ -914,18 +914,18 @@
 <ul>
 <li><strong>互信息范式(MIP)</strong></li>
 </ul>
-<p><img alt="互信息范式" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E4%BA%92%E4%BF%A1%E6%81%AF%E8%8C%83%E5%BC%8F.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="互信息范式" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E4%BA%92%E4%BF%A1%E6%81%AF%E8%8C%83%E5%BC%8F.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 <p>随机抽取一个人，除了自己剩<span class="arithmatex">\(n-1\)</span>​个，所以概率是<span class="arithmatex">\(\frac{1}{n-1}\)</span>​</p>
 <p><span class="arithmatex">\(期望收益 = \Sigma概率 \times 收益\)</span></p>
 <p>如果撒谎，期望奖金是左边；如果说真话，期望奖金是右边</p>
 <h2 id="_9">诚实数据获取机制</h2>
 <p>怎么还有!*&amp;$%@......</p>
 <hr />
-<p><img alt="诚实数据获取机制引入" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E8%AF%9A%E5%AE%9E%E6%95%B0%E6%8D%AE%E8%8E%B7%E5%8F%96%E6%9C%BA%E5%88%B6%E5%BC%95%E5%85%A5.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="诚实数据获取机制引入" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E8%AF%9A%E5%AE%9E%E8%8E%B7%E5%8F%96%E5%BC%95%E5%85%A5.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 <ul>
 <li><strong>构建模型</strong></li>
 </ul>
-<p><img alt="构建模型" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E6%9E%84%E5%BB%BA%E6%A8%A1%E5%9E%8B.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="构建模型" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E6%9E%84%E5%BB%BA%E6%A8%A1%E5%9E%8B.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 <p>买方设计的支付函数不仅取决于卖家提交的数据集，还取决于其他所有人提交的数据集。目的是达到纳什平衡：让每个卖家都老实上交自己的原数据集。</p>
 <p>我们把未知参数<span class="arithmatex">\(\theta\)</span>​当成了大自然隐藏的真理。每个卖家的数据集<span class="arithmatex">\(D_i\)</span>​都是对这个真理的一次不完美观测</p>
 <p>接下来，利用卖家们对于真理观测的关联性，即计算后验分布<span class="arithmatex">\(p(\theta|D_i)\)</span>，来给他们的数据集分级定价。</p>
@@ -938,25 +938,25 @@
 <p><strong>诚实性</strong>（但不一定构成唯一的均衡）</p>
 </li>
 </ul>
-<p><img alt="奖励机制设计1" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E5%A5%96%E5%8A%B1%E6%9C%BA%E5%88%B6%E8%AE%BE%E8%AE%A11.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="奖励机制设计1" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E6%94%AF%E4%BB%98%E8%AF%9A%E5%AE%9E%E6%80%A7%E5%AE%9A%E4%B9%89.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 <p>左边就是大家都说真话，你平均能拿的钱，右边是大家都说真话，只有你一个人撒谎，平均能拿的钱。最终左边<span class="arithmatex">\(\geq\)</span>右边，所以只要别人都诚实，自己诚实就是最好的选择。</p>
 <ol>
 <li><strong>敏感性</strong></li>
 </ol>
-<p><img alt="敏感度" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E6%95%8F%E6%84%9F%E5%BA%A6.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="敏感度" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E6%95%8F%E6%84%9F%E5%BA%A6.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 <p>这里的第二个核心公式是指：当交了一个被篡改的数据集<span class="arithmatex">\(D'_i\)</span>后，导致它的后验分布变形了，所以拿到的钱严格低于任何一个对应后验分布没变形的数据集</p>
 <p>这样，如果大家想着合谋交全零的空数据集，因为空数据集和真数据集的指纹/后验分布完全对不上，发生了严重变形，所以将会被惩罚扣款。</p>
 <ol>
 <li>
 <p>其他的基本要求</p>
-<p><img alt="其他基本要求" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E5%85%B6%E4%BB%96%E5%9F%BA%E6%9C%AC%E8%A6%81%E6%B1%82.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="其他基本要求" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E5%AF%B9%E7%A7%B0%E4%B8%8E%E9%A2%84%E7%AE%97%E7%BA%A6%E6%9D%9F.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 </li>
 </ol>
 <hr />
 <ul>
 <li><strong>同伴预测方法</strong></li>
 </ul>
-<p><img alt="同伴预测方法" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/%E5%90%8C%E4%BC%B4%E9%A2%84%E6%B5%8B%E6%96%B9%E6%B3%95.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="同伴预测方法" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/%E5%90%8C%E4%BC%B4%E9%A2%84%E6%B5%8B%E6%96%B9%E6%B3%95.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 <ol>
 <li>
 <p>简单情况下，我们可以通过全概率公式计算出：在已知我的数据<span class="arithmatex">\(D_i\)</span>的情况下，别人数据是<span class="arithmatex">\(D_{-i}\)</span>的条件概率。这样的话就可以回退到之前的食堂案例，然后套用其同伴预测机制来进行支付。</p>
@@ -971,7 +971,7 @@
 <li>
 <p><strong>log-PMI支付规则</strong>：卖家拿到的钱等于他提交的数据集<span class="arithmatex">\(\bar{D}_i\)</span>和别人提交的<span class="arithmatex">\(\bar{D}_{-i}\)</span>的点互信息的对数值</p>
 <p>它能够保证诚实：</p>
-<p><img alt="log-PMI保证诚实" src="../figures/%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%AE%9A%E4%BB%B7/log-PMI%E4%BF%9D%E8%AF%81%E8%AF%9A%E5%AE%9E.png" style="display: block; margin: 0 auto;" width="70%" /></p>
+<p><img alt="log-PMI保证诚实" src="../assets/%E6%95%B0%E6%8D%AE%E5%AE%9A%E4%BB%B7%E7%9A%84%E5%85%B6%E4%BB%96%E8%A7%86%E8%A7%92/log-PMI%E4%BF%9D%E8%AF%81%E8%AF%9A%E5%AE%9E.png" style="display: block; margin: 0 auto;" width="70%" /></p>
 <ul>
 <li>点互信息取对数 的数学期望值等于 香农互信息</li>
 <li>香农互信息<span class="arithmatex">\(I(D_i;D_{-i})\)</span>是一个标准的信息单调互信息，严格满足数据处理不等式</li>
