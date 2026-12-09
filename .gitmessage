@@ -12,6 +12,7 @@
 #   config  : 修改 mkdocs.yml、导航 nav、主题样式、首页布局
 #   asset   : 单独整理/替换图片、Slides、图标等静态资源
 #   chore   : 部署脚本(deploy.yml)、requirements.txt、仓库杂项
+#   delete  : 删除文件、目录
 #
 # 【scope 范围】
 #   课程: OS | CG | CN | ToC | CA | DB | OOP | FDFT | Linux | CS 后续还会持续添加...
@@ -24,6 +25,7 @@
 #   reorg(CG): 重新整理图形学章节与实验目录
 #   config(OS): 调整 mkdocs.yml 导航与主题配置
 #   chore(ci): 在 deploy.yml 中挂载新学期课程编译脚本
+#   delete(OS): 删除ch3.md笔记
 #
 # 【多门课合并提交示例（空一行后写正文）】
 #   add(multi): 更新 CG、CN、OS 课程内容
