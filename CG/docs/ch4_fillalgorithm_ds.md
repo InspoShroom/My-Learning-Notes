@@ -38,7 +38,7 @@
 
 ## 基本流程
 
-<img src="./assets/ch4_fillalgorithm_ds/image-20261121233325888.png" alt="image-20261121233325888" style="zoom:50%;" />
+<img src="./assets/ch4_fillalgorithm_ds/scanline_fill.png" alt="扫描线多边形填充与交点配对示意图" style="zoom:50%;" />
 
 一般需要三步，以上图为例：
 

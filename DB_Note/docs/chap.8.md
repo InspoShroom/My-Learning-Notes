@@ -71,7 +71,7 @@ chapter 12: Physical Storage System
 
 更现代的层级划分:
 
-​    ![Storage_Hierarchy](figures/chap8/Storage_Hierarchy.png){ width="50%" }
+​    ![Modern computer storage hierarchy pyramid](./assets/chap.8/storage_hierarchy.png){ width="50%" }
 
 
 
@@ -95,7 +95,7 @@ chapter 12: Physical Storage System
 
 - **磁性硬盘(Magnetic Hard Disk Mechanism)的结构**
 
-  ![image-20260520162527716](figures/chap8/image-20260520162527716.png){ width="50%" }
+  ![Magnetic hard disk drive internal mechanism diagram](./assets/chap.8/hdd_mechanism.png){ width="50%" }
 
   Platter (盘片): 硬盘里叠在一起的圆形金属片, 表面覆盖磁性材料. 图中显示了三张盘片. 通常 1 到 5 张盘片安装在同一个主轴上.
 

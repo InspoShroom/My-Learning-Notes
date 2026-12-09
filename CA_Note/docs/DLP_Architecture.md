@@ -92,7 +92,7 @@
 
     ??? example "实例说明"
         <div align="center">
-        <img src="../images/strip mining.png" width="600" />
+        <img src="./assets/DLP_Architecture/strip_mining.png" width="600" alt="向量条带挖掘（Strip Mining）算例说明" />
         </div>
 
 ---

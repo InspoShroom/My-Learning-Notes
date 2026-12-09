@@ -43,7 +43,7 @@ $$
 
 关于第二个问题，如果我们采用和画直线一样的处理方式，无非是很麻烦的，因为整个圆表面切线的斜率是不断变化的。我们可以很好地利用圆的对称性，将其分为八等分。这样一来，我们只需要画出其中一个卦限的点，其他卦限的点我们都可以利用坐标对称快速完成。
 
-<img src="./assets/blog2_circle/circle_eight_symmetry.png" width="50%" />
+<img src="./assets/CGblog2_drawingCircle/circle_symmetry.png" width="50%" alt="圆的八分对称性示意图" />
 
 而且在第二卦限内，我们还不用愁纵坐标变化过快的问题，切线的斜率绝对值在 [0,1] 之间。如此，我们把 **第二个缺陷解决了**。
 
@@ -53,7 +53,7 @@ $$
 
 我们只分析第二卦限的情况，其他卦限的点均可以通过对称当前卦限画的点获得。
 
- <img src="./assets/blog2_circle/bresenham_circle_octant.png" width="70%" />
+ <img src="./assets/CGblog2_drawingCircle/bresenham_octant.png" width="70%" alt="第二卦限圆弧及中点候选像素位置示意图" />
 
 （上面这个图用作参考，便于理解理论推导）
 

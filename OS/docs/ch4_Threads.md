@@ -48,7 +48,7 @@ Main() {
 
 **进程时操作系统分配资源的基本单位，线程是CPU调度的基本单位。**
 
-<img src="./assets/ch4_Threads/image-20261208183751827.png" alt="image-20261208183751827" style="zoom: 50%;" />
+<img src="./assets/ch4_Threads/single_vs_multi.png" alt="Single-threaded vs multithreaded process resource sharing" style="zoom: 50%;" />
 
 同一个进程内的多个线程相互协作完成同一个任务，它们共享：
 
@@ -99,13 +99,13 @@ Main() {
 
 	从宏观上来看像是所有任务在同时进行，但是微观的一瞬间，CPU核心上只有一个任务在运行。
 
-	<img src="./assets/ch4_Threads/image-20261208183718390.png" alt="image-20261208183718390" style="zoom: 33%;" />
+	<img src="./assets/ch4_Threads/concurrency.png" alt="Concurrent execution timeline on a single core" style="zoom: 33%;" />
 
 * **并行 (Parallelism)**：
 
 	多核CPU，多个核心在同时执行不同的任务。
 
-	<img src="./assets/ch4_Threads/image-20261208183927955.png" alt="image-20261208183927955" style="zoom: 33%;" />
+	<img src="./assets/ch4_Threads/parallelism.png" alt="Parallel execution timeline on two CPU cores" style="zoom: 33%;" />
 
 **并行一定是并发，但并发不一定是并行。**
 
@@ -140,7 +140,7 @@ Main() {
 
 如果是一个同步I/O设计程序，它在等IO时，会进行一个system call，这样整个进程都会进入waiting状态。
 
-<img src="./assets/ch4_Threads/image-20261208192141311.png" alt="image-20261208192141311" style="zoom:25%;" />
+<img src="./assets/ch4_Threads/many_to_one.png" alt="Many-to-One multithreading model" style="zoom:25%;" />
 
 * **特点**：线程管理在用户空间完成，调度极为高效；但完全无法发挥多核 CPU 的并行能力，且一个线程阻塞会导致整个进程全体阻塞。
 * 例如：早期 Solaris Green Threads、GNU Portable Threads。
@@ -149,7 +149,7 @@ Main() {
 
 每一个用户级线程严格对应一个独立的内核级线程。
 
-<img src="./assets/ch4_Threads/image-20261208192656049.png" alt="image-20261208192656049" style="zoom:25%;" />
+<img src="./assets/ch4_Threads/one_to_one.png" alt="One-to-One multithreading model" style="zoom:25%;" />
 
 * **特点**：
 	1. 并发度最高，能解决多对一模型的阻塞问题，发挥多核CPU的性能；
@@ -160,7 +160,7 @@ Main() {
 
 将 $M$ 个用户级线程多路复用到 $N$ 个内核级线程上，通常满足 $M \ge N$。
 
-<img src="./assets/ch4_Threads/image-20261208192925752.png" alt="image-20261208192925752" style="zoom:25%;" />
+<img src="./assets/ch4_Threads/many_to_many.png" alt="Many-to-Many multithreading model" style="zoom:25%;" />
 
 * **特征**：
 	1. 兼具灵活与高并发。开发者可以根据业务需要随心创建任意多的用户线程，而无需担心耗尽内核资源；内核只需维护适量数量的内核线程。
@@ -171,7 +171,7 @@ Main() {
 
 多对多模型的一种特殊变体。在整体维持多对多复用的同时，允许对某些要求极高、不能被挤占的关键用户线程进行特批，将其永久绑定到某个专属的内核线程上。
 
-<img src="./assets/ch4_Threads/image-20261208193454039.png" alt="image-20261208193454039" style="zoom:25%;" />
+<img src="./assets/ch4_Threads/two_level.png" alt="Two-Level multithreading model" style="zoom:25%;" />
 
 * **例如**：IRIX、HP-UX、Tru64 UNIX、Solaris 8 及更早版本。
 
@@ -318,7 +318,7 @@ Java 语言在语言运行时级别原生支持多线程，所有 Java 线程由
 
 <div align="center">
 
-<img src="./assets/ch4_java_thread_states.png" alt="ch4_java_thread_states" style="zoom: 50%;" />
+<img src="./assets/ch4_Threads/java_thread_states.png" alt="Java thread lifecycle state diagram" style="zoom: 50%;" />
 
 </div>
 

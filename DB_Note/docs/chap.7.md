@@ -2,7 +2,7 @@
 
 ### 良好关系设计的特征
 
-![image-20260519151427156](figures/chap7/image-20260519151427156.png){ width="33%" }
+![Combined instructor and department table with redundant attributes](./assets/chap.7/combined_table.png){ width="33%" }
 
 - **问题:** 如果将两个表合并为一个表, 比如将 instuctor 和 depertment 合并, 那么它会存在信息重复的问题; 如果新添加一个部门, 它暂时还没有老师, 那么还需要使用 null 值来填充. 
 
@@ -13,7 +13,7 @@
 
   > 当然, 并非所有的分解都是好的, 如果分解后进行 **自然连接** 但是无法重建原始的关系 **(元组变多或者变少)**, 那么就是一种 **有损分解(Lossy decomposition)** , 下图为示例: 
 
-![image-20260519151625796](figures/chap7/image-20260519151625796.png){ width="33%" }
+![Lossy decomposition of employee table producing spurious tuples](./assets/chap.7/lossy_decomp.png){ width="33%" }
 
 - **形式化定义:** 
 
@@ -29,7 +29,7 @@
 
   一般如果 $R_1$ 和 $R_2$​的公共属性是其中一个表的 Key, 那么一般情况下这个分解就是无损的. 下图是一个好的分解的例子: 
 
-![image-20260519152532492](figures/chap7/image-20260519152532492.png){ width="25%" }
+![Lossless join decomposition example on relation r(A, B, C)](./assets/chap.7/lossless_decomp.png){ width="25%" }
 
 
 
@@ -191,7 +191,7 @@
 
 - **3NF 的冗余**
 
-  ![image-20260520102626069](figures/chap7/image-20260520102626069.png){ width="50%" }
+  ![3NF schema and instance table showing redundancy](./assets/chap.7/3nf_redundancy.png){ width="50%" }
 
   - **BCNF 与 3NF 比较**
 
@@ -235,7 +235,7 @@
 
   > 示例:
   >
-  > ![image-20260520123135901](figures/chap7/image-20260520123135901.png){ width="67%" }
+  > ![Step-by-step attribute closure computation example for (AG)+](./assets/chap.7/attr_closure.png){ width="67%" }
 
 - 属性闭包的应用
 
@@ -288,7 +288,7 @@
 
   - **无关属性的正式定义:** 如果在不改变 $F^+$ 的情况下可以删除 $F$​ 中某个函数依赖的一个属性, 那么该属性是 **无关的(extraneous)**
 
-    ![image-20260520141024316](figures/chap7/image-20260520141024316.png){ width="50%" }
+    ![Formal definition of extraneous attributes on LHS and RHS](./assets/chap.7/extraneous_attr.png){ width="50%" }
 
     > **例题:** 令 $F=\lbrace AB \rightarrow CD, A \rightarrow E, E \rightarrow C \rbrace$ , 检查 C 是否在 $AB \rightarrow CD$ 中无关?
     >
@@ -304,7 +304,7 @@
 
   一个例子:
 
-  ​    ![image-20260520143551200](figures/chap7/image-20260520143551200.png){ width="67%" }
+  ​    ![Worked example of computing a canonical cover](./assets/chap.7/canonical_cover.png){ width="67%" }
 
 
 
@@ -329,7 +329,7 @@
 ​    有时候一个表即使复合 BCNF 它也很可能烂的一塌糊涂. 当两个独立的一对多关系强行塞到一起后, 就会导致冗余, 这种情况 BCNF 无法处理, 需要引入 MVD
 
 - **多值依赖(Multivalued Dependencies / MVDs)**
-  - 定义: ![image-20260520153921077](figures/chap7/image-20260520153921077.png){ width="80%" }
+  - 定义: ![Formal definition and explanation of multivalued dependency](./assets/chap.7/mvd_def.png){ width="80%" }
 
 ### 4NF
 

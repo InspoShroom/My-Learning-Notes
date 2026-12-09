@@ -45,7 +45,7 @@
   </div>
   <!-- 右侧图片 -->
   <div style="flex: 0.4; text-align: center;">
-    <img src="./assets/image-20261018215249492.png" alt="image-20261018215249492" style="zoom:50%;" />
+    <img src="./assets/ch3_Processes/proc_memory.png" alt="Process memory layout with text, data, heap, and stack" style="zoom:50%;" />
   </div>
 </div>
 
@@ -65,7 +65,7 @@
 
 状态转换关系图：
 
-<img src="./assets/image-20261018220004540.png" alt="image-20261018220004540" style="zoom:50%;" />
+<img src="./assets/ch3_Processes/proc_states.png" alt="Process state transition diagram" style="zoom:50%;" />
 
 
 
@@ -91,7 +91,7 @@ PCB主要包含了以下内容：
 
     每个进程的PCB都有一个固定大小的指针数组，下标就是文件描述符数字，比如0代表标准输入，1代表标准输出，打开一个新文件后，可能就会将文件的内核指针放到数组的3下标下。这样做的目的是记录文件的独写偏移量offset，以及不同的打开模式等。
 
-<img src="./assets/image-20261019144439379.png" alt="image-20261019144439379" style="zoom: 67%;" />
+<img src="./assets/ch3_Processes/context_switch.png" alt="CPU context switch between process P0 and P1 via PCBs" style="zoom: 67%;" />
 
 ---
 
@@ -117,7 +117,7 @@ PCB主要包含了以下内容：
 
     ​	记录了系统中存在的所有进程，它的作用像是进程的“Buffer”。用户提交的所有任务，都是先排到外部磁盘存储的作业队列中，然后再通过长城调度器，每隔一段时间检查内存空间，当内存充裕时，再从作业队列里挑选合适的任务进入就绪队列。
 
-<img src="./assets/image-20261019153743025.png" alt="image-20261019153743025" style="zoom:50%;" />
+<img src="./assets/ch3_Processes/sched_queue.png" alt="Queueing diagram representation of process scheduling" style="zoom:50%;" />
 
 队列在内存的本质就是一条单向链表；
 
@@ -127,7 +127,7 @@ PCB主要包含了以下内容：
 
 如下图所示：就绪队列中存放了不同的进程状态PCB；还有左侧各种设备队列，可以看到不同的设备后有序号，因为同一台设备可能有多个硬件，比如两个磁带机，两个磁盘等
 
-<img src="./assets/image-20261019153345853.png" alt="image-20261019153345853" style="zoom:50%;" />
+<img src="./assets/ch3_Processes/ready_io_queues.png" alt="Ready queue and I/O device PCB linked queues" style="zoom:50%;" />
 
 
 
@@ -146,7 +146,7 @@ PCB主要包含了以下内容：
 >
 > ​	中程调度器 (Medium-term scheduler)：当系统内存吃紧时，将部分进程从内存换出到磁盘交换空间挂起，待内存空闲时再换入主存，即进程交换机制 (Swapping)。运行逻辑如下图：
 >
-> <img src="./assets/image-20261023164038861.png" alt="image-20261023164038861" style="zoom: 67%;" />
+> <img src="./assets/ch3_Processes/medium_sched.png" alt="Medium-term scheduler process swapping diagram" style="zoom: 67%;" />
 
 
 
@@ -185,7 +185,7 @@ PCB主要包含了以下内容：
 - 进程树的顶点是系统的始祖根进程，其 **PID 固定为 1**。例如在典型的 Solaris 系统中，由 sched 调度器派生出 init；在现代 Linux 中为 systemd 或 init；在 macOS 中则为 launchd；
 - 系统中的用户 Shell、图形桌面、系统服务等，追根溯源全都是从这个 1 号根进程一级一级派生下来的。
 
-<img src="./assets/ch3_process_tree_solaris.png" alt="ch3_process_tree_solaris" style="zoom: 67%;" />
+<img src="./assets/ch3_Processes/solaris_tree.png" alt="Solaris process hierarchy tree" style="zoom: 67%;" />
 
 **2. Resource Sharing**
 
@@ -217,7 +217,7 @@ PCB主要包含了以下内容：
 > ​	**为什么要把创建与执行拆分为 fork 和 exec 两步？**  
 > ​	这是 UNIX 极具智慧的解耦设计。正因为中间留有一段缝隙，子进程在调用 exec 加载新程序之前，可以自由地修改自己的运行环境。例如：修改自己的文件描述符表（把 1 号 stdout 重定向到文本文件，从而实现命令行的输出重定向 `>` 功能）、调整环境变量等，极大提升了系统的灵活性。
 
-<img src="./assets/ch3_process_creation.png" alt="ch3_process_creation" style="zoom: 60%;" />
+<img src="./assets/ch3_Processes/fork_exec.png" alt="Process creation flow using fork, exec, wait, and exit" style="zoom: 60%;" />
 
 > ​	**关于 exec 族函数的后缀含义**：  
 > ​	课件底部提到存在多种 exec API（如 `execve()`, `execv()`, `execle()`, `execvp()`, `execlp()` 等），它们的底层系统调用都是 `execve`，库函数通过不同后缀提供便捷调用：  
@@ -442,7 +442,7 @@ while (true) {
 
 ​	操作系统中支持两类最基本的 IPC 架构模型：**消息传递 (Message Passing)** 与 **共享内存 (Shared Memory)**。
 
-<img src="./assets/ch3_ipc_models.png" alt="ch3_ipc_models" style="zoom: 65%;" />
+<img src="./assets/ch3_Processes/ipc_models.png" alt="Comparison of shared memory and message passing IPC models" style="zoom: 65%;" />
 
 * **(a) 消息传递 (Message Passing)**：
     * **通信方式**：进程间不共享任何内存变量，而是通过操作系统内核提供的系统调用（如 `send` 与 `receive`）进行信息交换。
@@ -528,7 +528,7 @@ while (true) {
 * **构成结构**：套接字由 **IP 地址** 与 **端口号 (Port)** 拼接而成。例如 `161.25.19.8:1625` 表示主机 161.25.19.8 上监听或使用的 1625 号端口；
 * **通信形式**：网络上任意两个进程之间的通信，本质上都是由**一对套接字**（客户端套接字与服务端套接字）建立起的双向通信通道。
 
-<img src="./assets/ch3_socket_comm.png" alt="ch3_socket_comm" style="zoom: 65%;" />
+<img src="./assets/ch3_Processes/socket_comm.png" alt="Socket communication between host and web server" style="zoom: 65%;" />
 
 * **端口号划分惯例**：
     * 服务端公认端口 (Well-known ports)：系统通常为特定的标准网络服务保留小于 1024 的端口号。例如 HTTP 服务固定使用 80 端口，SSH 服务固定使用 22 端口，FTP 使用 21 端口；
@@ -541,7 +541,7 @@ while (true) {
 
 ​	为了让网络分布式通信更加符合程序员的编程直觉，RPC 将网络数据收发过程进行了高级封装，使得**调用远程计算机上的函数就像调用本地普通函数一样透明自然**。
 
-<img src="./assets/ch3_rpc_execution.png" alt="ch3_rpc_execution" style="zoom: 65%;" />
+<img src="./assets/ch3_Processes/rpc_flow.png" alt="Remote Procedure Call (RPC) execution sequence" style="zoom: 65%;" />
 
 ​	RPC 依赖客户端和服务端的一对**存根 (Stub)** 来屏蔽底层的网络通信细节，其完整的执行过程如下：
 
@@ -562,7 +562,7 @@ while (true) {
 * **RPC 基于面向过程 (Procedural-based)**：主要用于 C 语言等传统系统编程，远程调用的是具体的函数过程；
 * **RMI 基于面向对象 (Object-based)**：专为 Java 设计，允许本地 Java 虚拟机上的程序直接调用位于远程服务器上的 **Java 对象的成员方法**。
 
-<img src="./assets/ch3_rmi_marshalling.png" alt="ch3_rmi_marshalling" style="zoom: 65%;" />
+<img src="./assets/ch3_Processes/rmi_marshalling.png" alt="Java RMI parameter marshalling via stub and skeleton" style="zoom: 65%;" />
 
 * **参数传递差异**：
     * 在传统 RPC 中，传递给远程过程的参数只能是普通的基础数据类型（整型、字符、数组等）；

@@ -143,7 +143,7 @@
 
         - 例子:
 
-            ![image-20260310110012607](figures/chap2/image-20260310110012607.png){ width="33%" }
+            ![Natural join example on relations r and s](./assets/chap.2/natural_join.png){ width="33%" }
 
 - **Outer Join(外连接)**
 
@@ -157,11 +157,11 @@
 
     - 例子:
 
-        ![image-20260310111614767](figures/chap2/image-20260310111614767.png){ width="50%" }
+        ![Left outer join example between instructor and teaches](./assets/chap.2/left_join.png){ width="50%" }
 
-        ![image-20260310111551030](figures/chap2/image-20260310111551030.png){ width="50%" }
+        ![Right outer join example between instructor and teaches](./assets/chap.2/right_join.png){ width="50%" }
 
-        ![image-20260310111602483](figures/chap2/image-20260310111602483.png){ width="50%" }
+        ![Full outer join example between instructor and teaches](./assets/chap.2/full_join.png){ width="50%" }
 
 ##### 其他派生运算符
 
@@ -179,7 +179,7 @@
 
   - 记作: 
 
-    ![image-20260310143725961](figures/chap2/image-20260310143725961.png){ width="67%" }
+    ![Relational algebra assignment operation example](./assets/chap.2/assignment_op.png){ width="67%" }
 
 - **Division Operation($÷$)除运算**
 
@@ -189,11 +189,11 @@
 
   - 例子: 
 
-    ![image-20260310150431978](figures/chap2/image-20260310150431978.png){ width="67%" }
+    ![Division operation scenario finding students who took all Biology courses](./assets/chap.2/division_bio.png){ width="67%" }
 
-    ![image-20260310150452470](figures/chap2/image-20260310150452470.png){ width="33%" }
+    ![Division operation example with two-column relation r and one-column relation s](./assets/chap.2/division_table_1.png){ width="33%" }
 
-    ![image-20260310150556312](figures/chap2/image-20260310150556312.png){ width="33%" }
+    ![Division operation example with five-column relation r and two-column relation s](./assets/chap.2/division_table_2.png){ width="33%" }
 
 #### 空值(null value)
 
@@ -203,7 +203,7 @@
 
 - **Three-valued logic 三值逻辑:**
 
-  ![image-20260310144444792](figures/chap2/image-20260310144444792.png){ width="50%" }
+  ![Three-valued logic truth rules for OR, AND, and NOT](./assets/chap.2/three_valued_logic.png){ width="50%" }
 
   > 在 SQL 中, 配有新语法 **"$P$ is unknown"**, 若 P 的真值是 unknown, 则返回 true
 
@@ -221,7 +221,7 @@
 
 - **例子:**
 
-  ![image-20260310152226229](figures/chap2/image-20260310152226229.png){ width="50%" }
+  ![Generalized projection example computing monthly salary](./assets/chap.2/gen_projection.png){ width="50%" }
 
 #### Aggregate Functions and Operations(聚集函数和运算)
 
@@ -245,11 +245,11 @@
     - ${A_i}$: 每个聚集函数作用的目标属性名
   - 结果说明
     - 默认情况, 聚集运算的结果得到的新列是没有属性名的(因为是新值), 所以需要用重命名来解决, 为了方便, 可以直接把重命名写在聚集运算里
-    - 比方说: ![image-20260310154218033](figures/chap2/image-20260310154218033.png){ width="50%" }
+    - 比方说: ![Aggregate operation with inline column renaming syntax](./assets/chap.2/agg_rename.png){ width="50%" }
 
 - **例子(实际用了重命名):**
 
-  ![image-20260310153453906](figures/chap2/image-20260310153453906.png){ width="67%" }
+  ![Aggregate operation example computing average salary per department](./assets/chap.2/agg_avg_salary.png){ width="67%" }
 
 ### Modification of the Database
 
@@ -267,7 +267,7 @@
 
 - **例子:**
 
-  ![image-20260310155813765](figures/chap2/image-20260310155813765.png){ width="67%" }
+  ![Deletion examples in relational algebra](./assets/chap.2/ra_delete.png){ width="67%" }
 
 #### Insertion
 
@@ -280,7 +280,7 @@
 
 - **例子:**
 
-  ![image-20260310161225099](figures/chap2/image-20260310161225099.png){ width="67%" }
+  ![Insertion example in relational algebra](./assets/chap.2/ra_insert.png){ width="67%" }
 
 #### Updating
 
@@ -295,7 +295,7 @@
 
 - **例子:**
 
-  ![image-20260310161315875](figures/chap2/image-20260310161315875.png){ width="67%" }
+  ![Updating examples in relational algebra using generalized projection](./assets/chap.2/ra_update.png){ width="67%" }
 
 ### Multiset Relational Algebra
 
@@ -303,7 +303,7 @@
 
 - **多集的表示方法**
 
-  ![image-20260310163212837](figures/chap2/image-20260310163212837.png){ width="67%" }
+  ![Equivalent representations of a multiset using tuple multiplicity lambda(X)](./assets/chap.2/multiset_lambda.png){ width="67%" }
 
   > 记录每个元组的计数 $λ(X)$ (lambda 函数, 计数函数, 没列出的元组计数默认为 0)
 
@@ -332,7 +332,7 @@
 
     - 例子:
 
-        ![image-20260310165059024](figures/chap2/image-20260310165059024.png)
+        ![SQL select-from-where query equivalent in multiset relational algebra](./assets/chap.2/sql_select_ra.png)
 
     - 转换逻辑
         1. **FROM** 子句的多个表, **对应做笛卡尔积**, 把所有表拼接成一个关系
@@ -343,7 +343,7 @@
 
     - 例子:
 
-        ![image-20260310165357795](figures/chap2/image-20260310165357795.png){ width="67%" }
+        ![SQL group-by query equivalent in multiset relational algebra](./assets/chap.2/sql_groupby_ra.png){ width="67%" }
 
     - 转换逻辑
 
@@ -352,7 +352,7 @@
 
 - 等价 Query
 
-  ![image-20260310165604548](figures/chap2/image-20260310165604548.png){ width="67%" }
+  ![Three equivalent relational algebra queries for the same task](./assets/chap.2/equiv_ra_queries.png){ width="67%" }
 
 
 

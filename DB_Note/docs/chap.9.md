@@ -32,7 +32,7 @@
 
 - **存储方式:** 将第 i 条 记录存储在从字节 n*(i-1) 开始的位置, 其中 n 是每条记录的大小. 记录访问很简单, 但是记录可能会跨越块边界, 所以常修改为不允许记录跨越块边界.
 
-  ![image-20260522205806673](figures/chap9/image-20260522205806673.png){ width="50%" }
+  ![Sequential layout of fixed-length records](./assets/chap.9/fixed_records.png){ width="50%" }
 
   > 硬盘是由很多个 block 整齐排列得到的. 而每个 block 的大小是固定的. 举个例子, 一个 512B 的 block, 存了 5 条 100B 的 record , 还剩 12B, 这不够存第 6 条 record 了, 所以就舍弃这部分空间, 从下一个 block 开始再存储.
 
@@ -44,7 +44,7 @@
 
     ​    缺点: 如果文件很大, 删除一条记录会导致后面大量记录的物理移动, 性能开销很大
 
-    ![image-20260522205739645](figures/chap9/image-20260522205739645.png){ width="50%" }
+    ![Record deletion by shifting subsequent records up](./assets/chap.9/del_shift_up.png){ width="50%" }
 
   - 方案二: 将最后一条记录 n 移动到被删除的 i 位置
 
@@ -52,13 +52,13 @@
 
     ​    缺点: 破坏了记录在物理存储上的原始顺序
 
-    ![image-20260522205820389](figures/chap9/image-20260522205820389.png){ width="50%" }
+    ![Record deletion by moving the last record into the freed slot](./assets/chap.9/del_move_last.png){ width="50%" }
 
   - 方案三: 不移动记录, 而是将所有空闲空间链接在一个 **空闲列表(free list)** 上
 
     ​    **最常用的方法**. 删除记录后, 该位置被标记为'空闲', 并加入链表. 下次插入新数据时, 直接复用这些链表中的位置, 不需要移动任何现有的数据. 
 
-    ![image-20260522205829316](figures/chap9/image-20260522205829316.png){ width="50%" }
+    ![Free list linking deleted record slots from header](./assets/chap.9/del_free_list.png){ width="50%" }
 
     > **空闲列表(free list)**
     >
@@ -66,7 +66,7 @@
     > 2. 使用这第一个记录的空间来存储第二个被删除记录的地址, 以此类推
     > 3. 可以将这些存储的地址视为'指针', 因为他们都指向一个记录的位置. 如果用更节省空间的表示方法, 复用空闲记录的正常属性字段来存储指针
     >
-    > ![image-20260522212828886](figures/chap9/image-20260522212828886.png){ width="50%" }
+    > ![Free list pointers stored inside deleted record slots](./assets/chap.9/free_list_ptrs.png){ width="50%" }
 
 
 
@@ -92,11 +92,11 @@
 
     `0000` 就是空值位图, 因为这个记录中只存储了 4 个属性: salary, ID, name, dept_name. 所以 1 个 Byte 的空值位图只需用到前 4 位, 后面 4 位就闲置了, 设为 0. 每个 bit 对应了一个属性, 如果此时改为 1000, 就表示 salary 为 NULL
 
-  ![image-20260522210431296](figures/chap9/image-20260522210431296.png){ width="67%" }
+  ![Variable-length record representation with null bitmap and offsets](./assets/chap.9/var_record.png){ width="67%" }
 
 - **分槽页结构**
 
-  ![image-20260522220242336](figures/chap9/image-20260522220242336.png){ width="50%" }
+  ![Slotted page block structure with header and records](./assets/chap.9/slotted_page.png){ width="50%" }
 
   如图所示, 这个长方形块就代表了磁盘上的一个 block 或者 page. 它的布局是两头往中间长的.
 
@@ -198,7 +198,7 @@
 
   ​    下表展示了 ID 从小到大排列, 并用指针相连:
 
-  ![image-20260522222406936](figures/chap9/image-20260522222406936.png){ width="50%" }
+  ![Sequential file organization linked by ID order](./assets/chap.9/seq_file.png){ width="50%" }
 
   **双重有序:**
 
@@ -221,7 +221,7 @@
 
      以下是图示: 
 
-     ![image-20260523142419923](figures/chap9/image-20260523142419923.png){ width="50%" }
+     ![Sequential file with an overflow block record linked into order](./assets/chap.9/seq_overflow.png){ width="50%" }
 
   **定期重组:** 当插入变多之后, 磁头在读取时一下到文件头读一下到文件尾读, 这种跳跃会导致查询效率下降. 所以一段时间后数据库会扫描整个文件, 按照逻辑顺序重新排布所有记录, 剔除已删除的空位, 把溢出块的数据搬回主区域, 恢复物理上的有序. 
 
@@ -231,7 +231,7 @@
 
   ​    传统的数据库存储, 不同的表通常存储在不同的物理文件中. 多表聚集则允许将多个不同表的记录混合存储在同一个物理文件, 甚至同一个磁盘块中. 它的核心思想就是将逻辑上经常一起使用的相关数据, 在物理上也存放在一起. 
 
-  ![image-20260523143732474](figures/chap9/image-20260523143732474.png){ width="67%" }
+  ![Multitable clustering of department and instructor records](./assets/chap.9/multitable_cluster.png){ width="67%" }
 
   ​    聚集后的物理存储顺序: 首先存入 Comp.Sci 的系记录, 紧接着连续存入所有属于 Comp.Sci. 的教师记录, 然后存入 Physics 的系记录, 然后存属于 Physics 的教师记录.
 
@@ -285,7 +285,7 @@
 
   展示了元数据时如何以 `表` 的形式存在的. 数据库用表来存储表的信息.
 
-  ![image-20260523151029768](figures/chap9/image-20260523151029768.png){ width="50%" }
+  ![Relational schema of data dictionary metadata tables](./assets/chap.9/data_dict_schema.png){ width="50%" }
 
 
 
@@ -348,7 +348,7 @@
 
   也称为 **列式表示(columnar representation)**, 分别存储关系的每个属性. 图示: 展示了 ID, 姓名, 系别, 工资分别被存放在四个独立的列块中
 
-  ![image-20260523153847743](figures/chap9/image-20260523153847743.png){ width="50%" }
+  ![Columnar storage separating each attribute into independent blocks](./assets/chap.9/column_storage.png){ width="50%" }
 
   - **优点: **
 
@@ -375,7 +375,7 @@
 
     图中展示了 **ORC 文件格式**: 
 
-    ![image-20260523154039627](figures/chap9/image-20260523154039627.png){ width="50%" }
+    ![ORC columnar file format layout with stripes and column data](./assets/chap.9/orc_format.png){ width="50%" }
 
     1. Stripe 1, Stripe 2 ... Stripe n(条带). 每个条带包含: 索引数据, 行数据(分列存储), 条带页脚. 每个条带大小: 250 MB. 
 
@@ -393,7 +393,7 @@
 
      图示展示了 **Indirection Table(间接表)** 指向不同列的数据. 
 
-  ![image-20260523153246970](figures/chap9/image-20260523153246970.png){ width="50%" }
+  ![Indirection table mapping entries to columnar data blocks](./assets/chap.9/indirection_table.png){ width="50%" }
 
 
 

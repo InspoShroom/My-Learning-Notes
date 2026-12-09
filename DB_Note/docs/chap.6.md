@@ -69,9 +69,9 @@
 
         图例说明:
 
-        ![image-20260514125810769](figures/chap6/image-20260514125810769.png){ width="33%" }
+        ![Set mapping diagrams for one-to-one and one-to-many cardinalities](./assets/chap.6/card_1to1_1ton.png){ width="33%" }
 
-        ![image-20260514125820436](figures/chap6/image-20260514125820436-1778734700957-3.png){ width="33%" }
+        ![Set mapping diagrams for many-to-one and many-to-many cardinalities](./assets/chap.6/card_nto1_nton.png){ width="33%" }
 
     - 三元关系上的基数约束
 
@@ -142,7 +142,7 @@
 
     - 例如:
 
-    ![image-20260514120104942](figures/chap6/image-20260514120104942.png){ width="33%" }
+    ![E-R diagram showing recursive prereq relationship with course_id and prereq_id roles](./assets/chap.6/er_recursive_roles.png){ width="33%" }
 
     course_id 角色代表主课程, prereq_id 则表示修主课程前要求的先修课程
 
@@ -158,7 +158,7 @@
 
   - 例如: 
 
-    ![image-20260514121738639](figures/chap6/image-20260514121738639-1778732259143-1.png){ width="33%" }
+    ![E-R diagram of instructor entity with composite, multivalued, and derived attributes](./assets/chap.6/er_complex_attrs.png){ width="33%" }
 
 - **基数约束的表示**
 
@@ -168,13 +168,13 @@
 
     图例:  分别为一对一, 一对多, 多对一, 多对多
 
-![image-20260514130732382](figures/chap6/image-20260514130732382.png){ width="25%" }
+![E-R diagram showing one-to-one advisor relationship](./assets/chap.6/er_1to1.png){ width="25%" }
 
-![image-20260514130811947](figures/chap6/image-20260514130811947.png){ width="25%" }
+![E-R diagram showing one-to-many advisor relationship](./assets/chap.6/er_1ton.png){ width="25%" }
 
-![image-20260514132522188](figures/chap6/image-20260514132522188.png){ width="67%" }
+![E-R diagram showing many-to-one advisor relationship](./assets/chap.6/er_nto1.png){ width="67%" }
 
-![image-20260514130822897](figures/chap6/image-20260514130822897.png){ width="25%" }
+![E-R diagram showing many-to-many advisor relationship](./assets/chap.6/er_nton.png){ width="25%" }
 
 - **参与约束的表示**
   - **完全参与:** 使用双实线表示
@@ -260,7 +260,7 @@
             - **不相交(Disjoint):** 一个员工要么是导师, 要么是秘书, 不能兼为二者
             - **全部与部分(Total and partial):** 是否每个高层实体都必须属于某个底层实体
 
-        ![image-20260514191341003](figures/chap6/image-20260514191341003-1778757221668-5.png){ width="33%" }
+        ![E-R specialization hierarchy for person, employee, student, instructor, and secretary](./assets/chap.6/er_specialization.png){ width="33%" }
 
     - 通过模式表示特化
 
@@ -326,7 +326,7 @@
 
   
 
-            ![image-20260514194616028](figures/chap6/image-20260514194616028.png){ width="33%" }
+            ![Comparison of total disjoint generalization and partial disjoint generalization](./assets/chap.6/er_total_partial.png){ width="33%" }
 
     - 特化/泛化的设计约束
         - 成员资格约束: 规定哪些实体可以成为给定低层实体集的成员
@@ -347,7 +347,7 @@
 
   - 问题: 如图所示, 对于之前的三元联系, 假设我们要记录'导师对学生在某个项目上的评价', 这种画法很复杂, 也很难体现出层次感.
 
-  ![image-20260514201020533](figures/chap6/image-20260514201020533.png){ width="33%" }
+  ![Complex E-R diagram with overlapping proj_guide and eval_for relationships before aggregation](./assets/chap.6/er_before_aggr.png){ width="33%" }
 
   - 分析: 可以看到, 这里的两个关系集表达的信息是有重叠的. 但是有些项目不需要评估, 但是每个评估一定对应一个指导联系, 所以我们无法直接删除 proj_guide 关系. (只有当该三者的联系在 eval_for 中是完全参与时, 才可以删除)
 
@@ -362,7 +362,7 @@
 
         这里的 eval_for 菱形不再连接三个实体, 而是连接整个框内的内容, 所以评价就是对整件事进行打分
 
-    ![image-20260514201928302](figures/chap6/image-20260514201928302.png){ width="33%" }
+    ![E-R diagram using aggregation box around proj_guide connected to eval_for](./assets/chap.6/er_aggregation.png){ width="33%" }
 
   - 转换为关系模式
 
@@ -380,7 +380,7 @@ E-R 图设计中常见的坑
 
 #### E-R 图中常见的错误
 
-![image-20260514203053854](figures/chap6/image-20260514203053854.png){ width="33%" }
+![Common E-R diagram errors: incorrect attribute use and erroneous relationship attributes](./assets/chap.6/er_errors.png){ width="33%" }
 
 - **属性使用不当(Incorrect use of attribute)**
 
@@ -399,7 +399,7 @@ E-R 图设计中常见的坑
 
     图示如下:
 
-  ![image-20260514203144515](figures/chap6/image-20260514203144515.png){ width="33%" }
+  ![Correct E-R alternatives using a weak entity or composite multivalued attribute](./assets/chap.6/er_error_fixes.png){ width="33%" }
 
 #### 实体, 属性, 关系集的选择
 
@@ -417,7 +417,7 @@ E-R 图设计中常见的坑
 
   - 首先将非二元联系用一个人工实体集来代替, 然后再通过二元连线将参与者与之相连
 
-    ![image-20260519142504260](figures/chap6/image-20260519142504260.png){ width="33%" }
+    ![Converting a ternary E-R relationship into binary relationships with an artificial entity](./assets/chap.6/er_ternary_reduce.png){ width="33%" }
 
   - 还需要转换约束, 完全转换所有约束可能无法实现, 所以可以将 E 设置为弱实体集, 由那三个联系集共同标识, 从而避免创建人工的标识属性.
 

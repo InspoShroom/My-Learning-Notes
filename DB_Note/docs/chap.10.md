@@ -38,7 +38,7 @@
 
         - 特点: 辅助索引通常是 **稠密索引**(每一条记录都要在索引里有一个条目), 因为它无法利用物理排序的规律来快速定位.
 
-            ![image-20260525135039128](figures/chap10/image-20260525135039128.png){ .center width="70%" }
+            ![Clustering vs nonclustering index structure](./assets/chap.10/cluster_index.png){ .center width="70%" }
 
 
 
@@ -46,13 +46,13 @@
 
   - **稠密索引文件(Dense Index Files): 对于文件中的每一个搜索码值, 索引中都有一个对应的索引项.**
 
-    ![image-20260525140312132](figures/chap10/image-20260525140312132.png){ .center width="60%" }
+    ![Dense index on ID attribute](./assets/chap.10/dense_id.png){ .center width="60%" }
 
     **特殊情况:** 当文件按照 dept_name 排序存储时, 针对 dept_name 建立的稠密索引, 其中的索引项指向该系名在 **数据文件中出现的第一条记录**. 
 
     > 图中强调: 这里的 ID 是 Primary Key; dept_name 是 Primary index
 
-    ![image-20260525140352723](figures/chap10/image-20260525140352723.png){ .center width="60%" }
+    ![Dense index on dept_name pointing to first record](./assets/chap.10/dense_dept.png){ .center width="60%" }
 
   - **稠密索引文件(Sparse Index Files): 只为部分搜索码值建立索引项**
 
@@ -70,7 +70,7 @@
 
         - 对于非聚集索引: 在稠密索引之上再建一层稀疏索引, 形成 **多级索引 (Multilevel Index)**. 
 
-    ![image-20260525140716723](figures/chap10/image-20260525140716723.png){ .center width="33%" }
+    ![Sparse index on ID attribute](./assets/chap.10/sparse_id.png){ .center width="33%" }
 
 
 
@@ -91,13 +91,13 @@
 
   ​    其中, 右侧是数据块, 中间是内层索引, 它指向了数据块; 左侧是外层索引, 它是稀疏的, 指向内层索引的块.
 
-  ​    ![image-20260525142716649](figures/chap10/image-20260525142716649.png){ .center width="50%" }
+  ​    ![Two-level multilevel index structure](./assets/chap.10/multilevel_index.png){ .center width="50%" }
 
 
 
 - **辅助索引示例**
 
-  ![image-20260525143031608](figures/chap10/image-20260525143031608.png){ .center width="33%" }
+  ![Secondary index on salary with pointer buckets](./assets/chap.10/secondary_index.png){ .center width="33%" }
 
   ​    观察图片可以看到, 这里索引的工资是按照顺序排列的, 但是它们指向的实际数据记录在物理位置上是乱序的. 
 
@@ -133,7 +133,7 @@
 
     查找逻辑: 通过节点中的搜索码进行导航, 例如查找 Gold, 从根节点开始查看, 比 Mozart 小, 走左边, 在中间节点找到 Gold, 再定位到子节点, 最终指向数据表记录.
 
-    ![image-20260525145316447](figures/chap10/image-20260525145316447-1779691996901-1.png){ .center width="50%" }
+    ![B+ tree index example on instructor name](./assets/chap.10/bptree_struct.png){ .center width="50%" }
 
   - **$B^+$树的性质**
   
@@ -154,9 +154,9 @@
   
   - **$B^+$树的等值查找和范围查找**
   
-    ![image-20260525152421770](figures/chap10/image-20260525152421770.png){ .center width="33%" }
+    ![B+ tree exact search example for K=30](./assets/chap.10/bptree_exact.png){ .center width="33%" }
   
-    ![image-20260525152435328](figures/chap10/image-20260525152435328.png){ .center width="33%" }
+    ![B+ tree range search example for K in 30 to 85](./assets/chap.10/bptree_range.png){ .center width="33%" }
   
     ​    对于范围查找, 当找到左侧值之后, 不需要回到上层节点, 而是利用叶节点之间的顺序指针来进行遍历.
   

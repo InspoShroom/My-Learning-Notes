@@ -92,7 +92,7 @@ DBMS --> 访问数据的程序;
 
 - 四种主要模型分类
 
-  ![image-20260308231001706](figures/chap1/image-20260308231001706.png)
+  ![Four categories of database data models](./assets/chap.1/data_models.png)
 
   - **关系模型 (Relational model)**: 最主流. 用 "表"(行和列)来组织数据. 
   - **实体-联系模型 (E-R model)**: 主要用于 **设计阶段**. 像画思维导图一样理清实体(如学生, 老师)及其关系. 
@@ -101,15 +101,15 @@ DBMS --> 访问数据的程序;
 
 - 示例
 
-  ![image-20260308232055111](figures/chap1/image-20260308232055111.png){ width="67%" }
+  ![Examples of relational, document, and graph data models](./assets/chap.1/model_examples.png){ width="67%" }
 
-  ![image-20260308232129833](figures/chap1/image-20260308232129833.png){ width="67%" }
+  ![Explanation of relational, document, and graph model examples](./assets/chap.1/model_notes.png){ width="67%" }
 
 #### Instances and Schemas (实例与模型)
 
 - 一些解释
 
-  ![image-20260308233745041](figures/chap1/image-20260308233745041.png){ width="67%" }
+  ![Comparison of database schema and instance](./assets/chap.1/schema_vs_instance.png){ width="67%" }
 
 #### Data Definition Language (DDL)
 

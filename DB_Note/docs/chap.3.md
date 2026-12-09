@@ -293,7 +293,7 @@ FROM instructor JOIN course USING (course_id)
 
   - 最经典的用法: 处理层级结构
 
-    ![image-20260421105512105](figures/chap3/image-20260421105512105.png){ width="50%" }
+    ![Self join example on emp-super hierarchical relation](./assets/chap.3/self_join.png){ width="50%" }
 
 - SQL 示例
 
@@ -378,7 +378,7 @@ ORDER BY dept_name,name
 
     - **逻辑运算:**
 
-    ![image-20260421140023263](figures/chap3/image-20260421140023263.png){ width="67%" }
+    ![Three-valued logic operations for and, or, and not with unknown](./assets/chap.3/three_valued_ops.png){ width="67%" }
 
 - 如果 WHERE 子句 的谓词结果是 unknown, 则结果会被视为 false
 

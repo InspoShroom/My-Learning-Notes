@@ -71,7 +71,7 @@
 
 如图所示：
 
-<img src="./assets/image-20261026113143257.png" alt="image-20261026113143257" style="zoom: 67%;" />
+<img src="./assets/ch3/frame_byte_count.png" alt="字节计数法成帧示意图" style="zoom: 67%;" />
 
 
 
@@ -89,7 +89,7 @@
 
 通过一张图理解：
 
-<img src="./assets/image-20261026115321661.png" alt="image-20261026115321661" style="zoom: 50%;" />
+<img src="./assets/ch3/frame_byte_stuff.png" alt="字节填充法（转义字符ESC）成帧示意图" style="zoom: 50%;" />
 
 接收方的处理很机械：
 
@@ -107,14 +107,14 @@
 
 这里我们假设使用的 `FLAG` 还是 01111110，与 byte stuffing 不同的是，我们要求发送端发送数据载荷时，只要数到连续的 5 个 1，不管下一个 bit 是 0 还是 1，都要强行塞入一个 0，如下图所示：
 
-<img src="./assets/image-20261026120910234.png" alt="image-20261026120910234" style="zoom:50%;" />
+<img src="./assets/ch3/frame_bit_stuff.png" alt="比特填充法发送端逢五1插0示意图" style="zoom:50%;" />
 
 接收方处理：
 
 1. 当出现连续 5 个 1bit 时，如果下一个 bit 是 0，那么就是有效载荷，丢弃 bit 0；
 2. 如果下一个比特是 1，那么就连同后面的一个 bit 0 构成 `FLAG`，一帧结束；
 
-​	<img src="./assets/image-20261026121057698.png" alt="image-20261026121057698" style="zoom:50%;" />
+​	<img src="./assets/ch3/frame_bit_unstuff.png" alt="比特填充法接收端去0还原载荷示意图" style="zoom:50%;" />
 
 ---
 
@@ -211,7 +211,7 @@
 
 	例如：我们要传一个 16bit 的数据，将其排成 $4\times4$ 的矩阵，横竖都计算偶校验。假如此时（3，2）的 bit 变坏了，此时就能通过行列确定唯一 bit 并进行修改
 
-	​	<img src="./assets/2d_parity_check_matrix.png" alt="2d_parity_check_matrix" style="zoom: 25%;" />
+	​	<img src="./assets/ch3/parity_2d.png" alt="二维奇偶校验矩阵检错与单比特纠错示意图" style="zoom: 25%;" />
 
 ---
 
@@ -252,7 +252,7 @@
 	>
 	> - 除法运算：不存在借位操作，也不比较值的大小。先对齐最高有效位，如果被除数部分高位是 1 那么就给商记 1，否则为 0，之后和常数除法的步骤一样；注意，做减法时执行的是模 2 减法。
 	>
-	> 	比如说：<img src="./assets/image-20261028143148701.png" alt="image-20261028143148701" style="zoom:50%;" />
+	> 	比如说：<img src="./assets/ch3/crc_mod2_div.png" alt="模2除法（异或运算）示例与步骤说明" style="zoom:50%;" />
 
 - 过程
 
@@ -290,7 +290,7 @@
 
 - 例题
 
-  <img src="./assets/image-20261028145600376.png" alt="image-20261028145600376" style="zoom: 67%;" />
+  <img src="./assets/ch3/crc_calc.png" alt="CRC校验码计算例题过程" style="zoom: 67%;" />
 
 ---
 
@@ -377,13 +377,13 @@ $(n+1) \times 2^m \leq 2^n$
 
 可以借助图像理解：
 
-<img src="./assets/ch3/image-20261108141758146.png" alt="image-20261108141758146" style="zoom: 50%;" />
+<img src="./assets/ch3/hamming_groups.png" alt="海明码偶校验分组与校验位计算示意图" style="zoom: 50%;" />
 
-<img src="./assets/ch3/image-20261108141837511.png" alt="image-20261108141837511" style="zoom: 50%;" />
+<img src="./assets/ch3/hamming_err_bit7.png" alt="海明码传输过程中第7位出错示意图" style="zoom: 50%;" />
 
-<img src="./assets/ch3/image-20261108141829895.png" alt="image-20261108141829895" style="zoom:50%;" />
+<img src="./assets/ch3/hamming_err_col.png" alt="海明码通过第1、2组校验定位出错列示意图" style="zoom:50%;" />
 
-<img src="./assets/ch3/image-20261108141858673.png" alt="image-20261108141858673" style="zoom:50%;" />
+<img src="./assets/ch3/hamming_err_row.png" alt="海明码通过第3、4组校验定位出错行（第7位）示意图" style="zoom:50%;" />
 
 ##### 关于海明码
 
@@ -532,7 +532,7 @@ $$
 
 一些数据结构和常用的原语对应的伪代码，可以对照理解工作方式
 
-<img src="./assets/ch3/image-20261119191012378.png" alt="image-20261119191012378" style="zoom: 50%;" />
+<img src="./assets/ch3/dll_primitives.png" alt="数据链路层常用原语与frame结构体示意图" style="zoom: 50%;" />
 
 ```c
 typedef struct {
@@ -589,7 +589,7 @@ A Simplex Stop-and-Wait Protocol for an Error-Free Channel
 - 此时因为信道依然假设无差错，确认帧里面放什么内容都无所谓，甚至可以是一个没有任何有效载荷的空帧，也叫 **哑帧 dummy frame**；
 - 发送方只有在收到这个 ACK 后，才被允许继续发送下一帧。
 
-<img src="./assets/ch3/image-20261108162828390.png" alt="image-20261108162828390" style="zoom:50%;" />
+<img src="./assets/ch3/stop_wait_ack.png" alt="无差错信道停等协议与哑帧确认时序图" style="zoom:50%;" />
 
 
 
@@ -606,11 +606,11 @@ A Simplex Stop-and-Wait Protocol for a Noisy Channel
 
 1. 对于帧丢失，我们可以使用**计时器（Timer）**解决。发送方每发送一帧就开启定时器，如果规定时间内没有收到ACK，触发timeout，默认这一帧丢失，自动重发。
 
-	<img src="./assets/ch3/image-20261108162809216.png" alt="image-20261108162809216" style="zoom:50%;" />
+	<img src="./assets/ch3/arq_timeout.png" alt="数据帧丢失或出错时的超时重发机制示意图" style="zoom:50%;" />
 
 2. 还有一种情况，接收方收到了数据，并且发送了ACK，但是ACK在路上丢了，A又重发了数据。这时候，如果接收方不加以分辨，很可能将两份一样的内容交给网络层，造成重复交付。
 
-	<img src="./assets/ch3/image-20261119201752033.png" alt="image-20261119201752033" style="zoom:50%;" />
+	<img src="./assets/ch3/arq_lost_ack.png" alt="ACK丢失导致接收方重复接收同一数据帧的问题示意图" style="zoom:50%;" />
 
 	解决方式是给数据帧添加**序列号（Sequence Number, SEQ）**
 
@@ -622,7 +622,7 @@ A Simplex Stop-and-Wait Protocol for a Noisy Channel
 
 	这套超时重发+序号重拍的机制，叫做**自动重复请求（ARQ, Automatic Repeat reQuest）**，也称作**肯定确认重传（PAR, Positive Acknowledgement with Retransmission）**
 
-	<img src="./assets/ch3/image-20261119201847232.png" alt="image-20261119201847232" style="zoom:50%;" />
+	<img src="./assets/ch3/arq_seq_dedup.png" alt="带序列号SEQ的ARQ正常传输与重复帧丢弃对比图" style="zoom:50%;" />
 
 - 停等协议的工作流程
 
@@ -692,7 +692,7 @@ $$
 
 #### QUIZ 2
 
-<img src="./assets/ch3/image-20261108163740933.png" alt="image-20261108163740933" style="zoom: 50%;" />
+<img src="./assets/ch3/stop_wait_util.png" alt="停等协议信道利用率公式与例题图" style="zoom: 50%;" />
 
 1. 短距离局域网：$1\text{ km}$ 链路，带宽 $10\text{ Mbps}$，帧长 $4000\text{ bits}$，$t_{\text{prop}} = 5\ \mu\text{s}$。
    $t_{\text{frame}} = \frac{4000}{10^7} = 400\ \mu\text{s}$。此时 $a = \frac{5}{400} = 0.0125$。
@@ -750,9 +750,9 @@ $$
 
   2. 接收端：只有落入接收窗口内部的帧序号才会被接收。每当**期待的最小序号帧**正确收到并递交给上层后，接收窗口也向前滑动一步。
 
-    <img src="./assets/ch3/image-20261108191535282.png" alt="image-20261108191535282" style="zoom: 50%;" />
+    <img src="./assets/ch3/window_linear.png" alt="发送窗口与接收窗口（窗口大小7）线性示意图" style="zoom: 50%;" />
 
-    <img src="./assets/ch3/image-20261108191551146.png" alt="image-20261108191551146" style="zoom: 50%;" />
+    <img src="./assets/ch3/window_circular.png" alt="发送窗口与接收窗口环形状态推进示意图" style="zoom: 50%;" />
 
   3. 累计确认（Cumulative ACK）：接收端不必每收到一帧都发一个 ACK，可以对按序到达的最后一个帧发一次确认，表示“该帧及之前的所有帧均已正确收到”。
 
@@ -764,7 +764,7 @@ $$
 
 	这里用最简的 1-bit 滑动窗口协议来说明。发送窗口和接收窗口大小均为 1，序号空间仅有 0 和 1。它本质上就是停等协议和双向稍带确认的结合体，机器既是接收方又是发送方
 
-	<img src="./assets/ch3/image-20261108192936995.png" alt="image-20261108192936995" style="zoom:33%;" />
+	<img src="./assets/ch3/1bit_window_code.png" alt="1-bit滑动窗口协议核心伪代码" style="zoom:33%;" />
 
 	最下方是组装待发的数据帧 `s` 的过程，`s.info` 为帧载荷，`s.seq` 为当前要发的帧序号，`s.ack` 是发送方做的稍带确认，告诉对方前一帧已经成功收下；`to_physical_layer(&s)` 是交给物理层进行发送，`start_timer` 为计时器。
 
@@ -848,7 +848,7 @@ $$
 
 			要为每个帧都独立设置定时器是不现实的，每次 tick 修改 CPU 都得遍历数组来修改数据，这个开销是巨大的，所以我们使用一个差分链表来维护所有定时器，如图所示：
 
-			<img src="./assets/ch3/image-20261108204543294.png" alt="image-20261108204543294" style="zoom:50%;" />
+			<img src="./assets/ch3/delta_timer_list.png" alt="多帧超时差分链表定时器维护示意图" style="zoom:50%;" />
 
 			其中，每个节点记录三个内容：相对于前一个节点的时间差、为第几号帧定时、指向下一个要超时的节点。还有在左上角的真实时间。
 
@@ -983,7 +983,7 @@ $$
 
 #### PPP工作状态机
 
-<img src="./assets/ch3/image-20261119222713007.png" alt="image-20261119222713007" style="zoom:50%;" />
+<img src="./assets/ch3/ppp_fsm.png" alt="PPP协议链路工作状态机转换图" style="zoom:50%;" />
 
 **链路静止**：起点也是终点，双方还没有链路。物理层可用时进入建立阶段，触发事件如：检测到载波、管理员配置。PC 拨号时路由器检测到调制解调器的载波并应答，就是这一步。
 
@@ -1042,11 +1042,11 @@ PPPoE 就是把两者接起来：PPP 帧直接封装在以太网帧的有效载�
 
 1. 机构共用：让买了服务的机构的路由器充当 PPPoE Client，和运营商的PPPoE Server建立一个回话，整个机构局域网内的所有电脑共享这条线路，主机上不用安装客户端软件；
 
-	<img src="./assets/ch3/image-20261121150935034.png" alt="image-20261121150935034" style="zoom:50%;" />
+	<img src="./assets/ch3/pppoe_router.png" alt="机构共用路由器作为PPPoE Client的组网拓扑图" style="zoom:50%;" />
 
 2. 独立客户端：每台主机各自安装一个PPPoE拨号客户端，PPP会话建立在每台主机和运营商路由器之间。一台主机一个会话，一个账号。好处是运营商能按用户计费和限速，家庭宽带用的就是这种。
 
-	<img src="./assets/ch3/image-20261121150947422.png" alt="image-20261121150947422" style="zoom:50%;" />
+	<img src="./assets/ch3/pppoe_clients.png" alt="每台主机独立运行PPPoE客户端的组网拓扑图" style="zoom:50%;" />
 
 #### 报文格式
 
@@ -1062,7 +1062,7 @@ PPPoE 就是把两者接起来：PPP 帧直接封装在以太网帧的有效载�
 目的MAC地址 6Byte | 源MAC地址 6Byte | 类型 2Byte | PPPoE帧 | 帧校验FCS 4Byte
 ```
 
-<img src="./assets/ch3/image-20261121151105101.png" alt="image-20261121151105101" style="zoom:50%;" />
+<img src="./assets/ch3/pppoe_frame.png" alt="PPPoE报文格式及其在以太网帧中的封装结构" style="zoom:50%;" />
 
 其中以太网头部的Type(类型)字段分**阶段**
 
@@ -1129,5 +1129,5 @@ PPPoE帧具体如下：
 	- PPP 自身结束
 	- 或者任一方发 PADT。PADT 在会话建立后的任意时刻都可以单播发送。
 
-<img src="./assets/ch3/image-20261121152849658.png" alt="image-20261121152849658" style="zoom:50%;" />
+<img src="./assets/ch3/pppoe_flow.png" alt="PPPoE发现、会话与终止三阶段完整交互流程图" style="zoom:50%;" />
 

@@ -157,13 +157,13 @@
 
         网线：4对双绞线。
 
-        <img src="./assets/image-20260923162117375.png" alt="image-20260923162117375" style="zoom: 67%;" />
+        <img src="./assets/ch1/twisted_pair_rj45.png" alt="4对双绞线网线与RJ45水晶头接口" style="zoom: 67%;" />
 
     3. 同轴电缆：
 
         两根同心铜导线，双向传输。
 
-        <img src="./assets/image-20260923162142141.png" alt="image-20260923162142141" style="zoom: 67%;" />
+        <img src="./assets/ch1/coaxial_cable.png" alt="同轴电缆内部结构示意图" style="zoom: 67%;" />
 
     4. 无线电：
 
@@ -225,7 +225,7 @@
 
         2. TDM：时分多路复用。时间被切成小时段，每个小时段分给一个用户，比如第1ms分给用户1，第2ms分给用户2 ...
 
-            <img src="./assets/image-20261011150129561.png" alt="image-20261011150129561" style="zoom: 50%;" />
+            <img src="./assets/ch1/fdm_vs_tdm.png" alt="FDM频分复用与TDM时分复用对比图" style="zoom: 50%;" />
 
         
 
@@ -281,7 +281,7 @@
         - 接口 (Interface)：相邻两层之间的边界，定义了下层向上层提供哪些具体服务原语。对应到图中垂直方向的尖头
         - 网络体系结构：层和协议的集合称为网络体系结构，具体系统使用的一组协议实现称为协议栈。
 
-        <img src="./assets/image-20261011154340276.png" alt="image-20261011154340276" style="zoom: 50%;" />
+        <img src="./assets/ch1/protocol_layers.png" alt="五层网络体系结构与对等实体接口示意图" style="zoom: 50%;" />
 
     3. 数据的封装与解封装：
 
@@ -295,7 +295,7 @@
         4. **数据链路层(data link layer)**：套第二层：比如：下一跳的MAC物理网卡地址；
         5. **物理层(physical layer)**：将上面的整串完整包裹，转换成物理介质上的二进制光/电信号，并发射出去
 
-        <img src="./assets/image-20261011155053161.png" alt="image-20261011155053161" style="zoom:50%;" />
+        <img src="./assets/ch1/encapsulation.png" alt="数据在五层协议栈中的封装与解封装过程" style="zoom:50%;" />
 
         接收端进行层层解封装，最终还原出原始数据；
 
@@ -1098,7 +1098,7 @@ Q：网关和默认网关有什么区别？为什么特意强调默认网关？
 
     DHCP, dynamic host configuration protocol，动态主机配置协议
 
-    ![image-20261012215143832](./assets/image-20261012215143832.png)
+    ![DHCP四步交互过程（DORA）时序图](./assets/ch1/dhcp_dora.png)
 
 7. ICMP 
 

@@ -244,7 +244,7 @@
 
 	头文件中写的结构体，只是一个容器，用来将值装成C语言能够返回的东西；真正的核心是里面的内联汇编。
 
-	<img src="./assets/image-20261020174847034.png" alt="image-20261020174847034" style="zoom:50%;" />
+	<img src="./assets/About_Lab/sbi_header.png" alt="sbi.h struct sbiret and SBI function declarations" style="zoom:50%;" />
 
 	要分清，sbi.h文件中最开始的struct是**结构体**，而后面的都是返回结构体的**函数！**
 
@@ -486,7 +486,7 @@ spec：specification，规范，也即官方发布的正式标准文档。
 
     - csrr 是伪指令。 csrr rd，csr 展开成 csrrs rd，csr，x0，只读。x0恒为0
 
-        <img src="./assets/image-20261020192453459.png" alt="image-20261020192453459" style="zoom:50%;" />
+        <img src="./assets/About_Lab/csr_insts.png" alt="Table of RISC-V CSR read/write instructions" style="zoom:50%;" />
 
     
 
@@ -496,11 +496,11 @@ spec：specification，规范，也即官方发布的正式标准文档。
 
     S态时钟中断编号
 
-    <img src="./assets/image-20261020193203882.png" alt="image-20261020193203882" style="zoom:50%;" />
+    <img src="./assets/About_Lab/intr_codes.png" alt="RISC-V interrupt cause codes table" style="zoom:50%;" />
 
     
 
-    <img src="./assets/image-20261020193101848.png" alt="image-20261020193101848" style="zoom:50%;" />
+    <img src="./assets/About_Lab/timer_intr_flow.png" alt="Timer interrupt handling sequence overview" style="zoom:50%;" />
 
     **怎么判断是时钟中断**
 
@@ -663,7 +663,7 @@ info registers a0 a1 a6 a7
 
 	实验中使用的布局是RISC-V Linux Kernel v5.16 前 Sv39 的内存布局。
 
-	<img src="./assets/About_Lab/image-20261124171249566.png" alt="image-20261124171249566" style="zoom: 67%;" />
+	<img src="./assets/About_Lab/sv39_vm_layout.png" alt="RISC-V Sv39 virtual memory layout" style="zoom: 67%;" />
 
 	其中的低位部分叫做用户空间 user place，高位部分叫做 kernel space，中间是非法地址。因为我们**还没引入用户态程序（Lab4中）**，所以只需要关注kernel space。
 	
@@ -700,13 +700,13 @@ info registers a0 a1 a6 a7
 
   结构如下：
 
-  <img src="./assets/About_Lab/image-20261201174217130.png" alt="image-20261201174217130" style="zoom: 33%;" />
+  <img src="./assets/About_Lab/satp_format.png" alt="RISC-V satp register bit layout" style="zoom: 33%;" />
 
   - **MODE字段**
 
   	最高的4位，总开关，决定是否使用虚拟地址，以及具体的对应模式。
 
-  	<img src="./assets/About_Lab/image-20261201174331005.png" alt="image-20261201174331005" style="zoom:33%;" />
+  	<img src="./assets/About_Lab/satp_modes.png" alt="RV64 satp MODE field encoding table" style="zoom:33%;" />
 
   	我们的实验中需要赋为8，只要修改后，整个CPU的MMU硬件会全局生效。从这时刻开始，所有S、U态的指令，都需要经过MMU查页表翻译为物理地址。
 
@@ -722,7 +722,7 @@ info registers a0 a1 a6 a7
 
   	在Sv39中，虚拟地址和物理地址结构如下规定和切分：
 
-  	<img src="./assets/About_Lab/image-20261201175007327.png" alt="image-20261201175007327" style="zoom:33%;" />
+  	<img src="./assets/About_Lab/sv39_va_pa.png" alt="Sv39 virtual and physical address bit fields" style="zoom:33%;" />
 
   	也就是说对于64位的地址内容，虚拟地址只有低39位有效，物理地址只有低56位有效。即然物理地址是56位，那么为什么我们只存储了44位的PPN，而不直接存这个物理基地址呢？
 
@@ -739,11 +739,11 @@ info registers a0 a1 a6 a7
 
   页表项（PTE：page table entry）如下：
 
-  <img src="./assets/About_Lab/image-20261201180622175.png" alt="image-20261201180622175" style="zoom:33%;" />
+  <img src="./assets/About_Lab/sv39_pte.png" alt="Sv39 page table entry bit layout" style="zoom:33%;" />
 
-  <img src="./assets/About_Lab/image-20261201181012222.png" alt="image-20261201181012222" style="zoom:33%;" />
+  <img src="./assets/About_Lab/sv39_pte_flags.png" alt="Explanation of common Sv39 PTE flag bits" style="zoom:33%;" />
 
-  <img src="./assets/About_Lab/image-20261201180711272.png" alt="image-20261201180711272" style="zoom:33%;" />
+  <img src="./assets/About_Lab/sv39_page_walk.png" alt="Sv39 three-level page table walk diagram" style="zoom:33%;" />
 
   整个查表过程如下：
 

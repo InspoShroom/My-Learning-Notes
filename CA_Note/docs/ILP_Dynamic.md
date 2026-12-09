@@ -17,11 +17,11 @@
     5. 更新状态：当分支指令真正执行完毕后，CPU 会根据实际结果，去更新 BHT 表里对应的那 1 个 bit，以便下一次使用。
 
     <div align="center">
-      <img src="../images/1_bit_pre.png" width="400" />
+      <img src="./assets/ILP_Dynamic/1bit_btb.png" width="400" alt="1位分支预测器与BTB硬件结构图" />
     </div>
 
     <div align="center">
-      <img src="../images/1bit_pre_state.png" width="400" />
+      <img src="./assets/ILP_Dynamic/1bit_fsm.png" width="400" alt="1位分支预测器有限状态机" />
     </div>
 
     * 局限性：对单次异常跳转过于敏感。例如对一个执行9次跳转、1次不跳转的循环分支，初始化为不跳转时其准确率仅为 80%（进入和退出各错一次）；面对跳转和不跳转交替出现的循环（T-N-T-N...），预测准确率会降为 0%。
@@ -31,7 +31,7 @@
     2. 本质依旧是一个有限状态机。包含四个状态：strongly / weakly taken, strongly / weakly untaken。
 
     <div align="center">
-      <img src="../images/2bit_state.png" width="600" />
+      <img src="./assets/ILP_Dynamic/2bit_fsm.png" width="600" alt="2位饱和计数器分支预测状态机" />
     </div>
 
 * **N位预测器**：
@@ -57,12 +57,12 @@
         4. 总结：通过 3 位 LHR，这 4 种分支流向状态（`111` $\to$ 0，`110` $\to$ 1，`101` $\to$ 1，`011` $\to$ 1）在查表时被完全解耦和隔离，一旦饱和计数器训练完成，局部预测器对该循环分支的**预测准确率可达到 100%**。
 
     <div align="center">
-      <img src="../images/Local_Predictor.png" width="400" />
+      <img src="./assets/ILP_Dynamic/local_predictor.png" width="400" alt="局部历史分支预测器硬件结构图" />
     </div>
 
     * 局部历史预测器状态转换算例:
     <div align="center">
-      <img src="../images/Local_predict_1.png" width="400" />
+      <img src="./assets/ILP_Dynamic/local_trace.png" width="400" alt="局部历史预测器状态转换与准确率算例表" />
     </div>
         * 已知条件：使用 1 位局部历史寄存器（初始为 0）；每项历史对应的预测器为 2 位计数器（初始为强烈不跳转 SN，即 00）。
         * 指令流：给定一个分支结果序列循环，如 `(Not-Taken, Not-Taken, Taken)*`（简记为 `(N, N, T)*`）。
@@ -91,7 +91,7 @@
         * 统一 PHT（所有分支共享全局表）：总开销为 $2^m \times n$ 位。其缺点是容易产生不同分支之间的冲突干扰（Less branch specific）。
 
     <div align="center">
-      <img src="../images/Correlating Predictor.png" width="500" />
+      <img src="./assets/ILP_Dynamic/correlating_predictor.png" width="500" alt="两级全局相关分支预测器结构图" />
     </div>
 
     * 全局关联实例：
@@ -108,7 +108,7 @@
     2. 利用该哈希索引值去访问全局历史表，可以显著减少不同分支在表中的冲突不命中（Conflict Misses）。
 
     <div align="center">
-      <img src="../images/gshare.png" width="400" />
+      <img src="./assets/ILP_Dynamic/gshare.png" width="400" alt="gshare 分支预测器结构图" />
     </div>
 
 * **锦标赛预测器（Tournament Predictor）**：
@@ -116,7 +116,7 @@
     2. 使用一个基于 2 位饱和计数器的**选择器（Selector）**来选择使用哪个预测器，该选择器根据预测器的历史准确度进行动态切换。
 
     <div align="center">
-      <img src="../images/tournament.png" width="400" />
+      <img src="./assets/ILP_Dynamic/tournament.png" width="400" alt="锦标赛分支预测器（Tournament Predictor）结构图" />
     </div>
 
 * **标记混合预测器（TAGE Predictor）**：
@@ -125,7 +125,7 @@
     3. 每个条目包含一个 2 位的使用字段（Use Field），用来动态指示该预测的活跃度和可靠性。
 
     <div align="center">
-      <img src="../images/TAGE.png" width="400" />
+      <img src="./assets/ILP_Dynamic/tage.png" width="400" alt="TAGE 分支预测器结构图" />
     </div>
 
 ---

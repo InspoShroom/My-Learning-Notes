@@ -103,10 +103,10 @@
     2. 低频波平缓，勾出周期轮廓和波浪圆弧；高频波剧烈密集，用于抵消多余的平滑圆弧，将直角边修垂直；
 
     <div align="center">
-        <img src="./assets/fourier_harmonics_synthesis.jpg" alt="不同谐波叠加逼近方波" style="zoom: 50%;" />
+        <img src="./assets/ch2/fourier_synthesis.jpg" alt="不同谐波叠加逼近方波" style="zoom: 50%;" />
     </div>
 
-    <img src="./assets/image-20261016140146675.png" alt="image-20261016140146675" style="zoom:50%;" />
+    <img src="./assets/ch2/sine_superposition.png" alt="正弦波叠加逼近方波的谐波项说明" style="zoom:50%;" />
 
 - 内容：傅立叶分析的数学表达与物理参数
 
@@ -150,7 +150,7 @@
     3. 信道带宽充裕：比如允许前8次谐波通过，波形接近方波
 
 <div align="center">
-    <img src="./assets/fourier_harmonics_comparison.png" alt="二进制信号01100010经有限谐波重建的效果对比" style="zoom: 50%;" />
+    <img src="./assets/ch2/fourier_binary.png" alt="二进制信号01100010经有限谐波重建的效果对比" style="zoom: 50%;" />
 </div>
 
 > 启示：数字通信的接收端不需要完美的方波。只要信道保留了足够的低次谐波，那么接收端就可以在每个时钟周期对电平采样，然后根据阈值判定高低电平，便可以还原出比特流。
@@ -270,7 +270,7 @@
 
 - 数字通信和模拟通信
 
-    <img src="./assets/image-20261016211259419.png" alt="image-20261016211259419" style="zoom:50%;" />
+    <img src="./assets/ch2/analog_vs_digital.png" alt="模拟通信与数字通信及对应信号波形对比" style="zoom:50%;" />
 
 - 传输时空顺序
 
@@ -425,7 +425,7 @@
     
     对于初始变化，差分曼彻斯特有两种情况。周期开头无跳变就是指顺延上个电平，不进行变化。
     
-    <img src="./assets/image-20261017183632195.png" alt="image-20261017183632195" style="zoom:50%;" />
+    <img src="./assets/ch2/line_coding.png" alt="NRZ、曼彻斯特、差分曼彻斯特及逢1/逢0变化NRZ编码波形对比" style="zoom:50%;" />
 
 
 
@@ -497,7 +497,7 @@
         > 用于直观展示多进制调制信号中每个码元状态在复平面上的分布。点到原点的距离代表该状态的**振幅大小**，点与实轴的夹角代表其**相位**。星座图上点与点之间的距离越远，抵抗噪声破坏的能力就越强；点越密集，虽然传输的信息量越大，但对信噪比的要求也越苛刻。
 
 <div align="center">
-    <img src="./assets/digital_modulation_constellation.png" alt="常见多进制数字调制方式与星座图" style="zoom: 50%;" />
+    <img src="./assets/ch2/constellation.png" alt="常见多进制数字调制方式与星座图" style="zoom: 50%;" />
 </div>
 
 #### 通信系统性能度量指标
@@ -623,7 +623,7 @@
 
         以及最外层的塑料保护外套。
 
-        <img src="./assets/image-20261016152612377.png" alt="image-20261016152612377" style="zoom: 33%;" />
+        <img src="./assets/ch2/coax_layers.png" alt="同轴电缆四层结构剖面图" style="zoom: 33%;" />
 
     2. 分类：
 
@@ -640,7 +640,7 @@
 
         **全反射（Total Internal Reflection）**。高折射率内芯，低折射率包层，当入射角大于临界角发生全反射。
 
-        <img src="./assets/image-20261016152821997.png" alt="image-20261016152821997" style="zoom: 33%;" />
+        <img src="./assets/ch2/fiber_reflection.png" alt="光纤结构与全反射光传输原理图" style="zoom: 33%;" />
 
     2. 三种实用光纤
         - 多模突变光纤：也叫阶跃光纤。
@@ -783,7 +783,7 @@
     3. **相邻子频带之间有防护频带**，避免干扰；所以**总带宽为有效频带和保护频带之和**
     4. 常见应用有传统调频、有线电视
 
-    <img src="./assets/image-20261016202249020.png" alt="image-20261016202249020" style="zoom:50%;" />
+    <img src="./assets/ch2/fdm_spectrum.png" alt="频分复用（FDM）频带分配与信道复用示意图" style="zoom:50%;" />
 
 - **时分复用**
 
@@ -792,7 +792,7 @@
     3. 用户在不同时间轮流占用信道资源
     4. 局限性：适合传输速率恒定的模拟语音通信，对于计网数据通信的突发性，处理能力不太行
 
-    <img src="./assets/image-20261016202258862.png" alt="image-20261016202258862" style="zoom:50%;" />
+    <img src="./assets/ch2/tdm_frames.png" alt="时分复用（TDM）周期性帧结构示意图" style="zoom:50%;" />
 
 - **统计时分复用**
 
@@ -803,7 +803,7 @@
         - 由于时隙不再与用户序号固定绑定，STDM 传输的每个时隙内必须额外携带用户源地址/目的地址标识；
         - 优点：极大地提高了计算机突发数据在干线上的传输效率。
 
-    <img src="./assets/image-20261016202308683.png" alt="image-20261016202308683" style="zoom:50%;" />
+    <img src="./assets/ch2/tdm_waste.png" alt="传统TDM因用户空闲导致的时隙资源浪费示意图" style="zoom:50%;" />
 
 - **波分复用**
 
@@ -811,7 +811,7 @@
     2. 原理：光的FDM。利用一根光纤来同时传输多个光载波信号
     3. 机制：发送端，多个不同波长的激光二极管，将多路数字信号条知道不同颜色的光载波上（不同波长）；利用合波器将多数光汇聚到一个单模光纤中传输；接收端，利用分波器将各波长光信号精准分离，送入光解调器
 
-    <img src="./assets/image-20261016202322888.png" alt="image-20261016202322888" style="zoom:50%;" />
+    <img src="./assets/ch2/stdm_dynamic.png" alt="统计时分复用（STDM）按需动态分配时隙工作原理图" style="zoom:50%;" />
 
 
 
@@ -852,7 +852,7 @@
     
 
     <div align="center">
-        <img src="./assets/cdma_encoding_decoding.png" alt="CDMA码片编码叠加与内积解码工作流程图" style="zoom: 50%;" />
+        <img src="./assets/ch2/cdma_codec.png" alt="CDMA码片编码叠加与内积解码工作流程图" style="zoom: 50%;" />
     </div>
 
 > 例题：

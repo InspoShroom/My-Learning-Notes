@@ -142,7 +142,7 @@
 
 3. CPU从用户态切换到内核态，内核查表执行具体的system call代码，最后将执行状态和返回值反还给用户程序
 
-    <img src="./assets/image-20261018195405721.png" alt="image-20261018195405721" style="zoom:50%;" />
+    <img src="./assets/ch2_Structures/printf_syscall.png" alt="Execution flow of printf via write system call" style="zoom:50%;" />
 
     比如这个C语言printf函数的实现，首先是C代码中写的printf，这个函数本质是C libc中的一个普通函数，它其实没有操作硬件的权限；标准库内部调用了底层的write system call，然后进入内核态，内核接管后，通过显卡和终端硬件把字符显示出来；最后退出内核态，然后逐层返回到main函数。
 
@@ -172,7 +172,7 @@
     - 调用system call，CPU切换到内核态
     - 内核的处理例程运行，从寄存器中拿到地址，然后顺着地址拿到所有参数
 
-    <img src="./assets/image-20261018201641766.png" alt="image-20261018201641766" style="zoom: 67%;" />
+    <img src="./assets/ch2_Structures/syscall_table.png" alt="System call parameter passing via memory block and register" style="zoom: 67%;" />
 
 3. 堆栈传参：
 

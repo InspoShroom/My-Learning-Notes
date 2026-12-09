@@ -188,7 +188,7 @@ $$(\text{记作 } f(a) = b) (\exists!:\text{ 有且仅有一个/存在唯一})$$
 
 
 
-![image-20260920090837714](./img/ch1-graph/image-20260920090837714.png){style="display: block; margin: 0 auto;"}
+![函数与单射、满射、双射映射关系对比图](./assets/CH1/mapping_types.png){style="display: block; margin: 0 auto;"}
 
 
 
